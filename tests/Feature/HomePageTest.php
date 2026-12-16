@@ -11,9 +11,9 @@ class HomePageTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('<title>Learn from verified instructors | StudyCove</title>', escape: false);
-        $response->assertSee('How StudyCove works');
-        $response->assertSee('navbar-studycove');
+        $response->assertSee('<title>Learn at your own pace | StudyCove</title>', escape: false);
+        $response->assertSee('One place to learn and to teach');
+        $response->assertSee('navbar-pill');
         $response->assertSee('All rights reserved.');
     }
 

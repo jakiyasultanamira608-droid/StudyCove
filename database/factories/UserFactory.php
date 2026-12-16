@@ -52,6 +52,14 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that an administrator has deactivated the account.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_active' => false]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

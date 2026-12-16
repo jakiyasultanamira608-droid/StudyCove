@@ -1,90 +1,200 @@
-<x-layouts.app title="Learn from verified instructors">
-    <section class="hero py-5">
-        <div class="container py-lg-4">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-7">
-                    <h1 class="display-5 fw-bold mb-3">Learn from verified instructors, at your own pace.</h1>
-                    <p class="lead mb-4">
-                        Every course on {{ config('app.name') }} is reviewed before it is published.
-                        Enroll, study lesson by lesson, submit your assignments and get graded feedback, all in one place.
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        @if (Route::has('courses.index'))
-                            <a href="{{ route('courses.index') }}" class="btn btn-warning btn-lg fw-semibold">
-                                <i class="bi bi-search me-1"></i> Browse courses
-                            </a>
-                        @endif
-                        @guest
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="btn btn-outline-light btn-lg">Create a free account</a>
-                            @endif
-                        @endguest
-                    </div>
-                </div>
-                <div class="col-lg-5 text-center d-none d-lg-block">
-                    <i class="bi bi-journal-bookmark-fill" style="font-size: 9rem; color: var(--sc-accent);"></i>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="container py-5">
-        <h2 class="h3 fw-bold text-center mb-4">How {{ config('app.name') }} works</h2>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <div class="feature-icon d-inline-flex align-items-center justify-content-center mb-3">
-                            <i class="bi bi-person-video3"></i>
-                        </div>
-                        <h3 class="h5 fw-semibold">Study lesson by lesson</h3>
-                        <p class="text-body-secondary mb-0">
-                            Read, watch and download each lesson, mark it complete, and always see how far you have come.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <div class="feature-icon d-inline-flex align-items-center justify-content-center mb-3">
-                            <i class="bi bi-file-earmark-check"></i>
-                        </div>
-                        <h3 class="h5 fw-semibold">Submit work, get feedback</h3>
-                        <p class="text-body-secondary mb-0">
-                            Upload your assignments before the deadline and receive a grade and written feedback from your instructor.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <div class="feature-icon d-inline-flex align-items-center justify-content-center mb-3">
-                            <i class="bi bi-shield-check"></i>
-                        </div>
-                        <h3 class="h5 fw-semibold">Reviewed courses only</h3>
-                        <p class="text-body-secondary mb-0">
-                            Instructors are verified and every course is approved by an administrator before students can see it.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="container pb-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4 p-lg-5 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-                <div>
-                    <h2 class="h4 fw-bold mb-1">Want to teach?</h2>
-                    <p class="text-body-secondary mb-0">
-                        Request instructor access, send us your application and CV, and start publishing courses once you are approved.
-                    </p>
-                </div>
-                @if (Route::has('instructor.apply'))
-                    <a href="{{ route('instructor.apply') }}" class="btn btn-primary btn-lg flex-shrink-0">Apply as instructor</a>
+<x-layouts.app title="Learn at your own pace">
+    {{-- Hero --}}
+    <section class="hero text-center">
+        <div class="container">
+            <h1 class="display-title mb-4">
+                Learn from verified instructors,<br>
+                <em>at your own pace</em>
+            </h1>
+            <p class="lead-muted mx-auto mb-5" style="max-width: 38rem;">
+                Every course is reviewed before it is published. Study lesson by lesson,
+                submit your work, and get a real grade with feedback from your instructor.
+            </p>
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                @if (Route::has('courses.index'))
+                    <a href="{{ route('courses.index') }}" class="btn btn-primary btn-lg">Browse courses</a>
+                @else
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Start learning</a>
                 @endif
+                <a href="{{ Route::has('instructor.apply') ? route('instructor.apply') : '#teach' }}" class="btn btn-light btn-lg">I want to teach</a>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-4 mt-5 small text-body-secondary">
+                <span><i class="bi bi-patch-check text-primary me-1"></i> Reviewed courses</span>
+                <span><i class="bi bi-person-check text-primary me-1"></i> Verified instructors</span>
+                <span><i class="bi bi-chat-square-text text-primary me-1"></i> Graded feedback</span>
+            </div>
+        </div>
+
+        {{-- Preview strip: small illustrations of what students see inside StudyCove --}}
+        <div class="preview-strip" aria-hidden="true">
+            <div class="preview-card text-start">
+                <div class="preview-label">Your progress</div>
+                <div class="fw-semibold mb-1">Web Development Basics</div>
+                <div class="small text-body-secondary mb-3">Lesson 3 of 8</div>
+                <div class="mini-progress mb-2"><span style="width: 38%"></span></div>
+                <div class="small fw-semibold text-primary">38% complete</div>
+                <ul class="list-unstyled small mt-3 mb-0">
+                    <li class="mb-1"><i class="bi bi-check-circle-fill text-primary me-1"></i> HTML structure</li>
+                    <li class="mb-1"><i class="bi bi-check-circle-fill text-primary me-1"></i> Styling with CSS</li>
+                    <li><i class="bi bi-circle me-1 text-body-tertiary"></i> Responsive layouts</li>
+                </ul>
+            </div>
+            <div class="preview-card text-start">
+                <div class="preview-label">Assignment</div>
+                <div class="fw-semibold mb-3">Build a landing page</div>
+                <div class="d-flex align-items-center gap-2 p-2 rounded-4 surface-sand mb-3">
+                    <i class="bi bi-file-earmark-pdf fs-4 text-danger"></i>
+                    <div>
+                        <div class="small fw-semibold">landing-page.pdf</div>
+                        <div class="small text-body-secondary">Submitted</div>
+                    </div>
+                </div>
+                <div class="small text-body-secondary"><i class="bi bi-calendar-event me-1"></i> Due Friday, 11:59 PM</div>
+            </div>
+            <div class="preview-card text-start">
+                <div class="preview-label">Your grade</div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="grade-badge">87</span>
+                    <div class="small text-body-secondary">out of 100</div>
+                </div>
+                <div class="chat-bubble from-instructor small">Clear structure and clean code. Add alt text to your images next time.</div>
+            </div>
+            <div class="preview-card text-start">
+                <div class="preview-label">Course status</div>
+                <div class="fw-semibold mb-2">Data Analysis with Python</div>
+                <span class="badge rounded-pill text-bg-success mb-3"><i class="bi bi-check2 me-1"></i>Approved</span>
+                <div class="small text-body-secondary">Reviewed by an administrator before it went live in the catalogue.</div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Learn / teach segmented sections --}}
+    <section class="container py-5 my-lg-4 text-center" id="teach">
+        <h2 class="section-title mb-4">One place to learn and to teach</h2>
+
+        <ul class="nav pill-tabs mb-5" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-learn" type="button" role="tab" aria-controls="tab-learn" aria-selected="true">I want to learn</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-teach" type="button" role="tab" aria-controls="tab-teach" aria-selected="false">I want to teach</button>
+            </li>
+        </ul>
+
+        <div class="tab-content text-start">
+            <div class="tab-pane fade show active" id="tab-learn" role="tabpanel">
+                <div class="row g-4">
+                    @foreach ([
+                        ['Find a course', 'Search the catalogue or filter by category. Every course you see has been approved.'],
+                        ['Try before you pay', 'The first two lessons of every paid course are free, so you know what you are getting.'],
+                        ['Learn and get graded', 'Mark lessons complete, submit assignments, and receive a grade with written feedback.'],
+                    ] as $index => [$heading, $text])
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0">
+                                <div class="card-body p-4">
+                                    <span class="step-number mb-3">{{ $index + 1 }}</span>
+                                    <h3 class="h5 fw-semibold">{{ $heading }}</h3>
+                                    <p class="text-body-secondary mb-0">{{ $text }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab-teach" role="tabpanel">
+                <div class="row g-4">
+                    @foreach ([
+                        ['Request access', 'Ask to teach with your email address. An administrator reviews every request.'],
+                        ['Send your application', 'Verify your invitation code, then share your qualifications, experience and CV.'],
+                        ['Publish your courses', 'Once approved, create courses with lessons and assignments, and grade your students.'],
+                    ] as $index => [$heading, $text])
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0">
+                                <div class="card-body p-4">
+                                    <span class="step-number mb-3">{{ $index + 1 }}</span>
+                                    <h3 class="h5 fw-semibold">{{ $heading }}</h3>
+                                    <p class="text-body-secondary mb-0">{{ $text }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Feature: feedback --}}
+    <section class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="feature-visual surface-sand" aria-hidden="true">
+                    <div class="inner">
+                        <div class="text-end mb-3">
+                            <span class="chat-bubble from-student">I uploaded my report for Lesson 4.</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <span class="avatar flex-shrink-0">IN</span>
+                            <div>
+                                <span class="chat-bubble from-instructor mb-2">Great analysis. Your charts need axis labels.</span>
+                                <div class="small text-body-secondary mt-2">Grade: <strong class="text-body">92 / 100</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h2 class="section-title mb-3">Real feedback, not just a score</h2>
+                <p class="lead-muted mb-4">
+                    Submit your assignment files before the deadline. Your instructor grades each one from 0 to 100
+                    and tells you what went well and what to improve. We even remind you before a deadline if you
+                    have not submitted yet.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    {{-- Feature: progress --}}
+    <section class="container py-5">
+        <div class="row align-items-center g-5 flex-lg-row-reverse">
+            <div class="col-lg-6">
+                <div class="feature-visual surface-sky" aria-hidden="true">
+                    <div class="inner">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-semibold">My courses</span>
+                            <span class="small text-body-secondary">This week</span>
+                        </div>
+                        @foreach ([['UI Design Fundamentals', 75], ['Spoken English Practice', 40], ['Startup Business Planning', 100]] as [$course, $percent])
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>{{ $course }}</span>
+                                    <span class="fw-semibold">{{ $percent }}%</span>
+                                </div>
+                                <div class="mini-progress"><span style="width: {{ $percent }}%"></span></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h2 class="section-title mb-3">Always know where you are</h2>
+                <p class="lead-muted mb-4">
+                    Lessons open in order, and every lesson you finish moves your progress forward. Your dashboard
+                    shows each course, upcoming deadlines and your latest grades in one place.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    {{-- Closing call to action --}}
+    <section class="container py-5">
+        <div class="card border-0 text-center">
+            <div class="card-body p-5">
+                <h2 class="section-title mb-3">Ready to start <em>learning</em>?</h2>
+                <p class="lead-muted mb-4">Create a free account in a minute. You only pay for the courses you choose.</p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Create a free account</a>
+                    <a href="{{ route('login') }}" class="btn btn-light btn-lg">I already have an account</a>
+                </div>
             </div>
         </div>
     </section>
