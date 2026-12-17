@@ -501,6 +501,87 @@ body {
     color: var(--sc-green-dark);
 }
 
+/* ---------- Courses ---------- */
+.course-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--sc-radius);
+    display: block;
+}
+
+.course-thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--sc-sand), var(--sc-sky));
+    color: var(--sc-muted);
+    font-size: 2rem;
+}
+
+.course-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-2px);
+}
+
+.course-card .stretched-link::after {
+    border-radius: inherit;
+}
+
+.lesson-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--sc-line);
+}
+
+.lesson-row:last-child {
+    border-bottom: 0;
+}
+
+.lesson-number {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--sc-green-soft);
+    color: var(--sc-green-dark);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--sc-line);
+    background: #fff;
+    color: var(--sc-ink);
+}
+
+.icon-button:hover:not(:disabled) {
+    background-color: #f1efea;
+}
+
+.icon-button:disabled {
+    opacity: 0.35;
+}
+
+.lesson-content {
+    white-space: pre-line;
+}
+
 /* ---------- Password show/hide ---------- */
 .password-field {
     position: relative;

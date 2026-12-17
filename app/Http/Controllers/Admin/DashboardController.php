@@ -24,6 +24,7 @@ class DashboardController extends Controller
             ],
             'pendingAccessRequests' => InstructorAccessRequest::pending()->count(),
             'pendingApplications' => InstructorProfile::where('status', InstructorProfile::STATUS_PENDING)->count(),
+            'pendingCourses' => Course::where('status', Course::STATUS_PENDING)->count(),
         ]);
     }
 }

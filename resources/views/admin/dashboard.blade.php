@@ -25,5 +25,16 @@
                 </div>
             </a>
         </div>
+        <div class="col-md-6">
+            <a href="{{ route('admin.courses.index') }}" class="card border-0 surface-white h-100 text-decoration-none text-body">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                        <div class="fw-semibold">Courses to review</div>
+                        <div class="small text-body-secondary">Preview new courses and approve or reject them</div>
+                    </div>
+                    <span class="font-serif fs-2 fw-semibold">{{ $pendingCourses }}</span>
+                </div>
+            </a>
+        </div>
     </div>
 </x-layouts.panel>

@@ -1,0 +1,139 @@
+<x-layouts.panel :title="$course->title" heading="">
+    <a href="{{ route('instructor.courses.index') }}" class="text-link-arrow small d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> My courses
+    </a>
+
+    @error('course')
+        <div class="alert alert-danger">{{ $message }}</div>
+    @enderror
+
+    @if ($course->isRejected())
+        <div class="alert alert-danger">
+            <div class="fw-semibold mb-1"><i class="bi bi-x-circle me-1"></i> This course was not approved</div>
+            <div class="mb-2" style="white-space: pre-line;">{{ $course->rejection_reason }}</div>
+            <a href="{{ route('instructor.courses.edit', $course) }}" class="btn btn-sm btn-dark">Make changes and resubmit</a>
+        </div>
+    @elseif ($course->isPending())
+        <div class="alert alert-warning">
+            <i class="bi bi-hourglass-split me-1"></i>
+            Waiting for an administrator to review this course. Students cannot see it yet. You can keep adding lessons.
+        </div>
+    @endif
+
+    <div class="card border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-4">
+                    <x-course-thumbnail :course="$course" />
+                </div>
+                <div class="col-md-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <x-course-status :course="$course" />
+                        <span class="small text-body-secondary">{{ $course->course_code }} · {{ $course->category->name }}</span>
+                    </div>
+                    <h1 class="section-title h2 mb-2">{{ $course->title }}</h1>
+                    <div class="d-flex flex-wrap gap-4 small text-body-secondary mb-3">
+                        <span class="fw-semibold text-body fs-6">{{ $course->formattedPrice() }}</span>
+                        <span><i class="bi bi-collection-play me-1"></i>{{ $course->lessons->count() }} {{ Str::plural('lesson', $course->lessons->count()) }}</span>
+                        <span><i class="bi bi-people me-1"></i>{{ $course->enrollments_count }} enrolled</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('instructor.courses.edit', $course) }}" class="btn btn-light btn-sm">
+                            <i class="bi bi-pencil me-1"></i> Edit details
+                        </a>
+                        @if ($course->enrollments_count === 0)
+                            <form method="POST" action="{{ route('instructor.courses.destroy', $course) }}"
+                                  onsubmit="return confirm({{ Js::from('Delete "'.$course->title.'" with all its lessons and assignments? This cannot be undone.') }});">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-trash me-1"></i> Delete course
+                                </button>
+                            </form>
+                        @else
+                            <span class="small text-body-secondary align-self-center">Courses with enrolled students cannot be deleted.</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <h2 class="h6 fw-semibold">Description</h2>
+            <p class="text-body-secondary mb-0 lesson-content">{{ $course->description }}</p>
+        </div>
+    </div>
+
+    <div class="card border-0" id="lessons">
+        <div class="card-body p-0">
+            <div class="d-flex align-items-center justify-content-between gap-3 p-4 pb-3">
+                <div>
+                    <h2 class="h5 fw-semibold mb-0">Lessons</h2>
+                    @unless ($course->isFree())
+                        <div class="small text-body-secondary">The first two lessons are a free preview for students.</div>
+                    @endunless
+                </div>
+                <a href="{{ route('instructor.courses.lessons.create', $course) }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Add lesson
+                </a>
+            </div>
+
+            @forelse ($course->lessons as $lesson)
+                <div class="lesson-row">
+                    <span class="lesson-number">{{ $loop->iteration }}</span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">{{ $lesson->title }}</div>
+                        <div class="small text-body-secondary d-flex flex-wrap gap-3">
+                            @if ($lesson->video_url)
+                                <span><i class="bi bi-play-circle me-1"></i>Video link</span>
+                            @endif
+                            @if ($lesson->attachment)
+                                <a href="{{ route('lessons.attachment', $lesson) }}" target="_blank" class="text-body-secondary">
+                                    <i class="bi {{ $lesson->attachmentIcon() }} me-1"></i>{{ $lesson->attachmentName() }}
+                                </a>
+                            @endif
+                            @if ($lesson->assignments_count > 0)
+                                <span><i class="bi bi-clipboard me-1"></i>{{ $lesson->assignments_count }} {{ Str::plural('assignment', $lesson->assignments_count) }}</span>
+                            @endif
+                            @if (! $course->isFree() && $loop->iteration <= 2)
+                                <span class="text-success"><i class="bi bi-unlock me-1"></i>Free preview</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <form method="POST" action="{{ route('instructor.courses.lessons.move', [$course, $lesson]) }}">
+                            @csrf
+                            <input type="hidden" name="direction" value="up">
+                            <button type="submit" class="icon-button" title="Move up" aria-label="Move {{ $lesson->title }} up" @disabled($loop->first)>
+                                <i class="bi bi-arrow-up"></i>
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('instructor.courses.lessons.move', [$course, $lesson]) }}">
+                            @csrf
+                            <input type="hidden" name="direction" value="down">
+                            <button type="submit" class="icon-button" title="Move down" aria-label="Move {{ $lesson->title }} down" @disabled($loop->last)>
+                                <i class="bi bi-arrow-down"></i>
+                            </button>
+                        </form>
+                        <a href="{{ route('instructor.courses.lessons.edit', [$course, $lesson]) }}" class="icon-button" title="Edit" aria-label="Edit {{ $lesson->title }}">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ route('instructor.courses.lessons.destroy', [$course, $lesson]) }}"
+                              onsubmit="return confirm({{ Js::from('Delete the lesson "'.$lesson->title.'"? Its assignments will be deleted too.') }});">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="icon-button" title="Delete" aria-label="Delete {{ $lesson->title }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="text-center text-body-secondary px-4 pb-5 pt-3">
+                    <i class="bi bi-collection-play fs-1 d-block mb-2"></i>
+                    No lessons yet. Add the first one so the administrator can review your course.
+                </div>
+            @endforelse
+        </div>
+    </div>
+</x-layouts.panel>

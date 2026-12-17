@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AccessRequestController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InstructorApplicationController as AdminInstructorApplicationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -10,10 +12,13 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RegistrationCodeController;
 use App\Http\Controllers\Auth\RegistrationVerificationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Instructor\CourseController as InstructorCourseController;
 use App\Http\Controllers\Instructor\DashboardController as InstructorDashboardController;
+use App\Http\Controllers\Instructor\LessonController as InstructorLessonController;
 use App\Http\Controllers\InstructorAccessRequestController;
 use App\Http\Controllers\InstructorApplicationController;
 use App\Http\Controllers\InstructorInvitationController;
+use App\Http\Controllers\LessonAttachmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
@@ -63,7 +68,16 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:instructor')->prefix('instructor')->name('instructor.')->group(function () {
         Route::get('dashboard', InstructorDashboardController::class)->name('dashboard');
+
+        Route::resource('courses', InstructorCourseController::class);
+
+        Route::scopeBindings()->prefix('courses/{course}')->name('courses.')->group(function () {
+            Route::resource('lessons', InstructorLessonController::class)->except(['index', 'show']);
+            Route::post('lessons/{lesson}/move', [InstructorLessonController::class, 'move'])->name('lessons.move');
+        });
     });
+
+    Route::get('lessons/{lesson}/attachment', LessonAttachmentController::class)->name('lessons.attachment');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
@@ -79,5 +93,12 @@ Route::middleware('auth')->group(function () {
         Route::get('applications/{application}/cv', [AdminInstructorApplicationController::class, 'cv'])->name('applications.cv');
         Route::post('applications/{application}/approve', [AdminInstructorApplicationController::class, 'approve'])->name('applications.approve');
         Route::post('applications/{application}/reject', [AdminInstructorApplicationController::class, 'reject'])->name('applications.reject');
+
+        Route::resource('categories', CategoryController::class)->except(['create', 'show']);
+
+        Route::get('courses', [AdminCourseController::class, 'index'])->name('courses.index');
+        Route::get('courses/{course}', [AdminCourseController::class, 'show'])->name('courses.show');
+        Route::post('courses/{course}/approve', [AdminCourseController::class, 'approve'])->name('courses.approve');
+        Route::post('courses/{course}/reject', [AdminCourseController::class, 'reject'])->name('courses.reject');
     });
 });

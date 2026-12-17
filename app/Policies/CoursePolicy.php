@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Course;
+use App\Models\User;
+
+/**
+ * Instructors manage only their own courses (FR-07, FR-09).
+ */
+class CoursePolicy
+{
+    public function create(User $user): bool
+    {
+        return $user->isInstructor();
+    }
+
+    public function view(User $user, Course $course): bool
+    {
+        return $user->isAdmin() || $this->owns($user, $course);
+    }
+
+    public function update(User $user, Course $course): bool
+    {
+        return $this->owns($user, $course);
+    }
+
+    public function delete(User $user, Course $course): bool
+    {
+        return $this->owns($user, $course);
+    }
+
+    /**
+     * Add, edit, delete and reorder the course's lessons.
+     */
+    public function manageLessons(User $user, Course $course): bool
+    {
+        return $this->owns($user, $course);
+    }
+
+    private function owns(User $user, Course $course): bool
+    {
+        return $user->isInstructor() && $course->instructor_id === $user->id;
+    }
+}
