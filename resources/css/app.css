@@ -463,6 +463,44 @@ body {
     color: var(--sc-green-dark);
 }
 
+/* ---------- Password show/hide ---------- */
+.password-field {
+    position: relative;
+}
+
+.password-field > .form-control {
+    padding-right: 3rem;
+    /* Bootstrap's red error icon would sit under the eye button. */
+    background-image: none;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--sc-muted);
+    font-size: 1.1rem;
+}
+
+.password-toggle:hover {
+    color: var(--sc-ink);
+    background-color: #f1efea;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--sc-green);
+    outline-offset: 1px;
+}
+
 /* ---------- Profile picture crop ---------- */
 .crop-canvas {
     width: 100%;
