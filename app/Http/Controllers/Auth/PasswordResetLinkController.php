@@ -26,6 +26,6 @@ class PasswordResetLinkController extends Controller
 
         Password::sendResetLink($request->only('email'));
 
-        return back()->with('success', 'If an account exists for that email, we have sent a password reset link.');
+        return back()->with('success', 'A password reset link has been sent to '.$request->input('email').'. If it does not arrive in a few minutes, check your spam folder and make sure this is the email you registered with.');
     }
 }

@@ -13,8 +13,6 @@ class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const GENERIC_MESSAGE = 'If an account exists for that email, we have sent a password reset link.';
-
     public function test_reset_link_is_sent_to_a_registered_email(): void
     {
         Notification::fake();
@@ -22,7 +20,7 @@ class PasswordResetTest extends TestCase
 
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
-        $response->assertSessionHas('success', self::GENERIC_MESSAGE);
+        $response->assertSessionHas('success', $this->sentMessage($user->email));
         Notification::assertSentTo($user, ResetPasswordNotification::class);
     }
 
@@ -32,8 +30,13 @@ class PasswordResetTest extends TestCase
 
         $response = $this->post(route('password.email'), ['email' => 'nobody@example.com']);
 
-        $response->assertSessionHas('success', self::GENERIC_MESSAGE);
+        $response->assertSessionHas('success', $this->sentMessage('nobody@example.com'));
         Notification::assertNothingSent();
+    }
+
+    private function sentMessage(string $email): string
+    {
+        return 'A password reset link has been sent to '.$email.'. If it does not arrive in a few minutes, check your spam folder and make sure this is the email you registered with.';
     }
 
     public function test_password_can_be_reset_with_a_valid_token_only_once(): void
