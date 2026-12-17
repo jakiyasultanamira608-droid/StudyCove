@@ -69,6 +69,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Seeded Administrator
+    |--------------------------------------------------------------------------
+    |
+    | The administrator account created by the database seeder. Both values
+    | live in .env so the real email and password never reach the repository.
+    |
+    */
+
+    'seed_admin' => [
+        'email' => env('SEED_ADMIN_EMAIL', 'admin@studycove.test'),
+        'password' => env('SEED_ADMIN_PASSWORD'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

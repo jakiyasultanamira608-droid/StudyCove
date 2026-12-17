@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\InstructorApplicationController as AdminInstructorApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -9,6 +11,9 @@ use App\Http\Controllers\Auth\RegistrationCodeController;
 use App\Http\Controllers\Auth\RegistrationVerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Instructor\DashboardController as InstructorDashboardController;
+use App\Http\Controllers\InstructorAccessRequestController;
+use App\Http\Controllers\InstructorApplicationController;
+use App\Http\Controllers\InstructorInvitationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
@@ -30,6 +35,17 @@ Route::middleware('guest')->group(function () {
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
     Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+
+    /* Instructor onboarding (FR-05) */
+    Route::get('teach', [InstructorAccessRequestController::class, 'create'])->name('instructor.apply');
+    Route::post('teach', [InstructorAccessRequestController::class, 'store'])->middleware('throttle:6,1')->name('instructor.apply.store');
+    Route::get('teach/invitation/{token}', [InstructorInvitationController::class, 'show'])->name('instructor.invitation.show');
+    Route::post('teach/invitation/{token}', [InstructorInvitationController::class, 'verify'])->middleware('throttle:10,1')->name('instructor.invitation.verify');
+    Route::get('teach/code', [InstructorInvitationController::class, 'createWithCode'])->name('instructor.code');
+    Route::post('teach/code', [InstructorInvitationController::class, 'verifyWithCode'])->middleware('throttle:10,1')->name('instructor.code.verify');
+    Route::get('teach/application', [InstructorApplicationController::class, 'create'])->name('instructor.application.create');
+    Route::post('teach/application', [InstructorApplicationController::class, 'store'])->middleware('throttle:6,1')->name('instructor.application.store');
+    Route::get('teach/application/submitted', [InstructorApplicationController::class, 'submitted'])->name('instructor.application.submitted');
 });
 
 Route::middleware('auth')->group(function () {
@@ -51,5 +67,17 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('dashboard', AdminDashboardController::class)->name('dashboard');
+
+        Route::get('access-requests', [AccessRequestController::class, 'index'])->name('access-requests.index');
+        Route::post('access-requests/{accessRequest}/approve', [AccessRequestController::class, 'approve'])->name('access-requests.approve');
+        Route::post('access-requests/{accessRequest}/deny', [AccessRequestController::class, 'deny'])->name('access-requests.deny');
+
+        Route::get('applications', [AdminInstructorApplicationController::class, 'index'])->name('applications.index');
+        Route::get('applications/rejected/{rejectedApplication}', [AdminInstructorApplicationController::class, 'showRejected'])->name('applications.rejected.show');
+        Route::get('applications/rejected/{rejectedApplication}/cv', [AdminInstructorApplicationController::class, 'rejectedCv'])->name('applications.rejected.cv');
+        Route::get('applications/{application}', [AdminInstructorApplicationController::class, 'show'])->name('applications.show');
+        Route::get('applications/{application}/cv', [AdminInstructorApplicationController::class, 'cv'])->name('applications.cv');
+        Route::post('applications/{application}/approve', [AdminInstructorApplicationController::class, 'approve'])->name('applications.approve');
+        Route::post('applications/{application}/reject', [AdminInstructorApplicationController::class, 'reject'])->name('applications.reject');
     });
 });

@@ -10,7 +10,8 @@
     $links = match (true) {
         $user->isAdmin() => [
             ['admin.dashboard', 'Overview', 'bi-grid'],
-            ['admin.instructors.index', 'Instructors', 'bi-person-workspace'],
+            ['admin.access-requests.index', 'Requests to teach', 'bi-envelope-paper'],
+            ['admin.applications.index', 'Applications', 'bi-person-workspace'],
             ['admin.courses.index', 'Courses', 'bi-journal-check'],
             ['admin.categories.index', 'Categories', 'bi-tags'],
             ['admin.payments.index', 'Payments', 'bi-cash-stack'],

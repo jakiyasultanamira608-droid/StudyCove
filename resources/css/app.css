@@ -423,6 +423,44 @@ body {
     margin: 0 auto;
 }
 
+.auth-card-wide {
+    max-width: 46rem;
+}
+
+/* ---------- Detail lists (admin review pages) ---------- */
+.detail-list dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sc-muted);
+    margin-bottom: 0.2rem;
+}
+
+.detail-list dd {
+    margin-bottom: 1.1rem;
+    white-space: pre-line;
+}
+
+.table-soft {
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
+}
+
+.table-soft > thead th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sc-muted);
+    border-bottom-color: var(--sc-line);
+}
+
+.table-soft > tbody td {
+    border-bottom-color: var(--sc-line);
+    vertical-align: middle;
+}
+
 /* ---------- Panel (dashboard) layout ---------- */
 .panel-nav .nav-link {
     color: #4a4a4a;

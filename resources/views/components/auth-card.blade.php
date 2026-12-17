@@ -1,8 +1,8 @@
-@props(['title', 'subtitle' => null])
+@props(['title', 'subtitle' => null, 'wide' => false])
 
 <x-layouts.app :title="$title">
     <section class="container py-5">
-        <div class="auth-card">
+        <div @class(['auth-card', 'auth-card-wide' => $wide])>
             <div class="text-center mb-4">
                 <h1 class="section-title mb-2">{{ $title }}</h1>
                 @if ($subtitle)

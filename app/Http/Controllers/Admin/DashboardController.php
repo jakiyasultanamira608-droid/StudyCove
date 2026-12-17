@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\InstructorAccessRequest;
+use App\Models\InstructorProfile;
 use App\Models\Payment;
 use App\Models\User;
 use App\UserRole;
@@ -20,6 +22,8 @@ class DashboardController extends Controller
                 ['label' => 'Courses awaiting approval', 'value' => Course::where('status', 'pending')->count(), 'icon' => 'bi-hourglass-split'],
                 ['label' => 'Successful payments (BDT)', 'value' => number_format((float) Payment::where('status', 'success')->sum('amount')), 'icon' => 'bi-cash-stack'],
             ],
+            'pendingAccessRequests' => InstructorAccessRequest::pending()->count(),
+            'pendingApplications' => InstructorProfile::where('status', InstructorProfile::STATUS_PENDING)->count(),
         ]);
     }
 }

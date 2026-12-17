@@ -11,6 +11,7 @@ use App\Models\Lesson;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -32,15 +33,21 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        // 1. Admin
-        $this->makeUser('System Admin', 'admin@studycove.test', 'admin', 'Admin@12345');
+        // 1. Admin (email and password come from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD in .env)
+        $adminPassword = config('app.seed_admin.password');
+
+        if (blank($adminPassword)) {
+            throw new RuntimeException('Set SEED_ADMIN_PASSWORD in your .env file before seeding.');
+        }
+
+        $this->makeUser('System Admin', config('app.seed_admin.email'), 'admin', $adminPassword);
 
         // 2. Categories
         $categories = [];
         foreach (['Web Development', 'Data Science', 'Design', 'Business', 'Languages'] as $name) {
             $categories[] = Category::create([
                 'name' => $name,
-                'description' => $name . ' courses',
+                'description' => $name.' courses',
             ]);
         }
 
@@ -83,7 +90,7 @@ class DatabaseSeeder extends Seeder
         $courses = [];
         foreach ($courseData as $i => [$title, $catIndex, $teacherIndex, $price]) {
             $course = Course::create([
-                'course_code' => 'SC' . str_pad($i + 1, 3, '0', STR_PAD_LEFT),
+                'course_code' => 'SC'.str_pad($i + 1, 3, '0', STR_PAD_LEFT),
                 'title' => $title,
                 'description' => "A beginner friendly course: {$title}.",
                 'category_id' => $categories[$catIndex]->id,
@@ -137,8 +144,8 @@ class DatabaseSeeder extends Seeder
                         'user_id' => $student->id,
                         'course_id' => $course->id,
                         'amount' => $course->price,
-                        'trx_id' => 'TRX' . str_pad($orderNo, 6, '0', STR_PAD_LEFT),
-                        'order_ref' => 'ORD' . str_pad($orderNo, 6, '0', STR_PAD_LEFT),
+                        'trx_id' => 'TRX'.str_pad($orderNo, 6, '0', STR_PAD_LEFT),
+                        'order_ref' => 'ORD'.str_pad($orderNo, 6, '0', STR_PAD_LEFT),
                         'status' => 'success',
                     ]);
                     $orderNo++;
