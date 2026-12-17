@@ -82,6 +82,11 @@ class User extends Authenticatable
         return $this->hasMany(UserNotification::class);
     }
 
+    public function enrollmentFor(Course $course): ?Enrollment
+    {
+        return $this->enrollments()->where('course_id', $course->id)->first();
+    }
+
     public function hasRole(UserRole ...$roles): bool
     {
         return in_array($this->role, $roles, true);

@@ -31,6 +31,14 @@ class CoursePolicy
     }
 
     /**
+     * Only students can enroll, only in approved courses (FR-11).
+     */
+    public function enroll(User $user, Course $course): bool
+    {
+        return $user->isStudent() && $course->isApproved();
+    }
+
+    /**
      * Add, edit, delete and reorder the course's lessons.
      */
     public function manageLessons(User $user, Course $course): bool

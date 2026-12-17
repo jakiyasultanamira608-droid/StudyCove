@@ -136,4 +136,53 @@
             @endforelse
         </div>
     </div>
+
+    <div class="card border-0 mt-4" id="students">
+        <div class="card-body p-0">
+            <div class="p-4 pb-3">
+                <h2 class="h5 fw-semibold mb-0">Students</h2>
+                <div class="small text-body-secondary">{{ $enrollments->count() }} enrolled</div>
+            </div>
+            @if ($enrollments->isEmpty())
+                <div class="text-body-secondary px-4 pb-4">No students yet.</div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-soft">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Student</th>
+                                <th>Status</th>
+                                <th>Enrolled</th>
+                                <th class="pe-4" style="min-width: 10rem;">Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($enrollments as $enrollment)
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <x-avatar :user="$enrollment->user" />
+                                            <div>
+                                                <div class="fw-semibold small">{{ $enrollment->user->full_name }}</div>
+                                                <div class="small text-body-secondary">{{ $enrollment->user->email }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if ($enrollment->isActive())
+                                            <span class="badge rounded-pill text-bg-success">Active</span>
+                                        @else
+                                            <span class="badge rounded-pill text-bg-warning">Payment pending</span>
+                                        @endif
+                                    </td>
+                                    <td class="small text-body-secondary">{{ $enrollment->enrolled_at?->format('j M Y') }}</td>
+                                    <td class="pe-4"><x-progress-bar :percent="$progressByStudent[$enrollment->user_id] ?? 0" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
 </x-layouts.panel>

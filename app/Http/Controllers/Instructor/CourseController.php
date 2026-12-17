@@ -7,6 +7,7 @@ use App\Http\Requests\Instructor\CourseRequest;
 use App\Models\Category;
 use App\Models\Course;
 use App\Services\CourseService;
+use App\Services\LessonProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -54,15 +55,21 @@ class CourseController extends Controller
             ->with('success', 'Course created and sent for review. Now add its lessons.');
     }
 
-    public function show(Course $course): View
+    public function show(Course $course, LessonProgressService $progress): View
     {
         Gate::authorize('update', $course);
 
         $course->load(['category', 'lessons' => fn ($lessons) => $lessons->withCount('assignments')])
             ->loadCount('enrollments');
 
+        $completedByStudent = $progress->completedCountsByStudent($course);
+
         return view('instructor.courses.show', [
             'course' => $course,
+            'enrollments' => $course->enrollments()->with('user')->latest('enrolled_at')->get(),
+            'progressByStudent' => $completedByStudent->map(
+                fn (int $completed): int => $progress->percentage($completed, $course->lessons->count()),
+            ),
         ]);
     }
 

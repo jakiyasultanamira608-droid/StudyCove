@@ -68,6 +68,26 @@
         </div>
     </section>
 
+    {{-- Featured courses, best rated first (FR-10) --}}
+    @if ($featuredCourses->isNotEmpty())
+        <section class="container py-5">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+                <div>
+                    <h2 class="section-title mb-1">Featured courses</h2>
+                    <p class="text-body-secondary mb-0">The highest rated courses on StudyCove right now.</p>
+                </div>
+                <a href="{{ route('courses.index') }}" class="text-link-arrow">See all courses <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row g-4">
+                @foreach ($featuredCourses as $course)
+                    <div class="col-sm-6 col-lg-4">
+                        <x-course-card :course="$course" />
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- Learn / teach segmented sections --}}
     <section class="container py-5 my-lg-4 text-center" id="teach">
         <h2 class="section-title mb-4">One place to learn and to teach</h2>

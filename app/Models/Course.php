@@ -87,6 +87,26 @@ class Course extends Model
         $query->where('status', self::STATUS_APPROVED);
     }
 
+    /**
+     * Adds reviews_avg_rating and reviews_count to each course.
+     *
+     * @param  Builder<Course>  $query
+     */
+    public function scopeWithRatings(Builder $query): void
+    {
+        $query->withAvg('reviews', 'rating')->withCount('reviews');
+    }
+
+    /**
+     * Average rating rounded to one decimal, or null when there are no reviews yet.
+     */
+    public function averageRating(): ?float
+    {
+        $average = $this->reviews_avg_rating ?? $this->reviews()->avg('rating');
+
+        return $average === null ? null : round((float) $average, 1);
+    }
+
     public function isPending(): bool
     {
         return $this->status === self::STATUS_PENDING;

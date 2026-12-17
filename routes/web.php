@@ -11,20 +11,29 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\RegistrationCodeController;
 use App\Http\Controllers\Auth\RegistrationVerificationController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Instructor\CourseController as InstructorCourseController;
 use App\Http\Controllers\Instructor\DashboardController as InstructorDashboardController;
 use App\Http\Controllers\Instructor\LessonController as InstructorLessonController;
 use App\Http\Controllers\InstructorAccessRequestController;
 use App\Http\Controllers\InstructorApplicationController;
 use App\Http\Controllers\InstructorInvitationController;
+use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttachmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
+use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
+
+/* Course catalogue (FR-10) */
+Route::get('courses', [CatalogueController::class, 'index'])->name('courses.index');
+Route::get('courses/{course}', [CatalogueController::class, 'show'])->name('courses.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
@@ -64,6 +73,15 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:student')->prefix('student')->name('student.')->group(function () {
         Route::get('dashboard', StudentDashboardController::class)->name('dashboard');
+        Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
+    });
+
+    /* Enrolling and learning (FR-11, FR-13). Who may do what is checked by the policies. */
+    Route::post('courses/{course}/enroll', [EnrollmentController::class, 'store'])->middleware('throttle:10,1')->name('courses.enroll');
+    Route::get('courses/{course}/learn', [LearnController::class, 'start'])->name('courses.learn');
+    Route::scopeBindings()->group(function () {
+        Route::get('courses/{course}/lessons/{lesson}', [LearnController::class, 'show'])->name('courses.lessons.show');
+        Route::post('courses/{course}/lessons/{lesson}/complete', [LearnController::class, 'complete'])->name('courses.lessons.complete');
     });
 
     Route::middleware('role:instructor')->prefix('instructor')->name('instructor.')->group(function () {
