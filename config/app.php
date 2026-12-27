@@ -83,6 +83,12 @@ return [
     ],
 
     /*
+    | Password shared by the sample accounts that DemoDataSeeder creates.
+    */
+
+    'seed_demo_password' => env('DEMO_PASSWORD'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
