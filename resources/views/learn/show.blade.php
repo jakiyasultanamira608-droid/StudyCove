@@ -91,6 +91,14 @@
                             </div>
                         @endif
 
+                        @if ($assignments->isNotEmpty())
+                            <h2 class="h5 fw-semibold mt-5 mb-3"><i class="bi bi-clipboard me-1 text-primary"></i> {{ Str::plural('Assignment', $assignments->count()) }}</h2>
+                            @foreach ($assignments as $assignment)
+                                <x-assignment-card :assignment="$assignment" :submission="$submissions->get($assignment->id)"
+                                                   :can-submit="$canSubmit" :is-student="(bool) $enrollment" />
+                            @endforeach
+                        @endif
+
                         <hr class="my-4">
 
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">

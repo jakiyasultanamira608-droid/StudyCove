@@ -644,6 +644,15 @@ body {
     border: 0;
 }
 
+/* ---------- Assignments on the lesson page ---------- */
+.assignment-card {
+    padding: 1.25rem;
+    border: 1px solid var(--sc-line);
+    border-radius: var(--sc-radius);
+    background-color: var(--sc-canvas);
+    scroll-margin-top: 6rem;
+}
+
 /* ---------- Password show/hide ---------- */
 .password-field {
     position: relative;

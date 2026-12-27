@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\Submission;
 use App\Services\LessonProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,7 @@ class LearnController extends Controller
         $openLessonIds = $this->openLessonIds($lessons, $enrollment);
         $completedIds = $enrollment ? $this->progress->completedLessonIds($user, $course) : collect();
         $index = $lessons->search(fn (Lesson $item): bool => $item->id === $lesson->id);
+        $assignments = $lesson->assignments()->orderBy('due_date')->get();
 
         return view('learn.show', [
             'course' => $course,
@@ -66,6 +68,11 @@ class LearnController extends Controller
             'previousLesson' => $index > 0 ? $lessons[$index - 1] : null,
             'nextLesson' => $lessons[$index + 1] ?? null,
             'progress' => $this->progress->percentage($completedIds->count(), $lessons->count()),
+            'assignments' => $assignments,
+            'submissions' => $enrollment
+                ? Submission::where('user_id', $user->id)->whereIn('assignment_id', $assignments->pluck('id'))->get()->keyBy('assignment_id')
+                : collect(),
+            'canSubmit' => $enrollment?->isActive() === true,
         ]);
     }
 

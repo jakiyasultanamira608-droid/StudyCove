@@ -16,9 +16,11 @@ use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Instructor\AssignmentController as InstructorAssignmentController;
 use App\Http\Controllers\Instructor\CourseController as InstructorCourseController;
 use App\Http\Controllers\Instructor\DashboardController as InstructorDashboardController;
 use App\Http\Controllers\Instructor\LessonController as InstructorLessonController;
+use App\Http\Controllers\Instructor\SubmissionController as InstructorSubmissionController;
 use App\Http\Controllers\InstructorAccessRequestController;
 use App\Http\Controllers\InstructorApplicationController;
 use App\Http\Controllers\InstructorInvitationController;
@@ -26,9 +28,12 @@ use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttachmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
+use App\Http\Controllers\Student\AssignmentController as StudentAssignmentController;
 use App\Http\Controllers\Student\CheckoutController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\SubmissionController as StudentSubmissionController;
+use App\Http\Controllers\SubmissionFileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -76,7 +81,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:student')->prefix('student')->name('student.')->group(function () {
         Route::get('dashboard', StudentDashboardController::class)->name('dashboard');
         Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
+        Route::get('assignments', [StudentAssignmentController::class, 'index'])->name('assignments.index');
     });
+
+    /* Handing in assignments (FR-14) */
+    Route::post('assignments/{assignment}/submission', [StudentSubmissionController::class, 'store'])
+        ->middleware(['role:student', 'throttle:10,1'])->name('assignments.submit');
 
     /* Simulated payment (FR-12) */
     Route::middleware('role:student')->group(function () {
@@ -101,10 +111,16 @@ Route::middleware('auth')->group(function () {
         Route::scopeBindings()->prefix('courses/{course}')->name('courses.')->group(function () {
             Route::resource('lessons', InstructorLessonController::class)->except(['index', 'show']);
             Route::post('lessons/{lesson}/move', [InstructorLessonController::class, 'move'])->name('lessons.move');
+            Route::resource('assignments', InstructorAssignmentController::class)->except(['index']);
         });
+
+        /* Grading (FR-15) */
+        Route::get('submissions', [InstructorSubmissionController::class, 'index'])->name('submissions.index');
+        Route::put('submissions/{submission}/grade', [InstructorSubmissionController::class, 'grade'])->name('submissions.grade');
     });
 
     Route::get('lessons/{lesson}/attachment', LessonAttachmentController::class)->name('lessons.attachment');
+    Route::get('submissions/{submission}/file', SubmissionFileController::class)->name('submissions.file');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('dashboard', AdminDashboardController::class)->name('dashboard');

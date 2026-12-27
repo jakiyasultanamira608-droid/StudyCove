@@ -137,6 +137,60 @@
         </div>
     </div>
 
+    <div class="card border-0 mt-4" id="assignments">
+        <div class="card-body p-0">
+            <div class="d-flex align-items-center justify-content-between gap-3 p-4 pb-3">
+                <div>
+                    <h2 class="h5 fw-semibold mb-0">Assignments</h2>
+                    <div class="small text-body-secondary">Students with full access hand in one file per assignment before the due date.</div>
+                </div>
+                @if ($course->lessons->isNotEmpty())
+                    <a href="{{ route('instructor.courses.assignments.create', $course) }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i> Add assignment
+                    </a>
+                @endif
+            </div>
+
+            @forelse ($assignments as $assignment)
+                <div class="lesson-row">
+                    <span class="lesson-number"><i class="bi bi-clipboard"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <a href="{{ route('instructor.courses.assignments.show', [$course, $assignment]) }}" class="fw-semibold text-body text-truncate d-block">{{ $assignment->title }}</a>
+                        <div class="small text-body-secondary d-flex flex-wrap gap-3">
+                            <span><i class="bi bi-collection-play me-1"></i>{{ $assignment->lesson->title }}</span>
+                            <span @class(['text-danger' => ! $assignment->isOpen()])><i class="bi bi-calendar-event me-1"></i>{{ $assignment->isOpen() ? 'Due' : 'Closed' }} {{ $assignment->formattedDueDate() }}</span>
+                            <span><i class="bi bi-inbox me-1"></i>{{ $assignment->submissions_count }} submitted</span>
+                            @if ($assignment->submissions_count > $assignment->graded_count)
+                                <span class="text-warning-emphasis"><i class="bi bi-hourglass-split me-1"></i>{{ $assignment->submissions_count - $assignment->graded_count }} to grade</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <a href="{{ route('instructor.courses.assignments.show', [$course, $assignment]) }}" class="icon-button" title="Submissions" aria-label="Submissions for {{ $assignment->title }}">
+                            <i class="bi bi-inbox"></i>
+                        </a>
+                        <a href="{{ route('instructor.courses.assignments.edit', [$course, $assignment]) }}" class="icon-button" title="Edit" aria-label="Edit {{ $assignment->title }}">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ route('instructor.courses.assignments.destroy', [$course, $assignment]) }}"
+                              onsubmit="return confirm({{ Js::from('Delete the assignment "'.$assignment->title.'"? All submissions and grades for it will be deleted too.') }});">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="icon-button" title="Delete" aria-label="Delete {{ $assignment->title }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="text-center text-body-secondary px-4 pb-5 pt-3">
+                    <i class="bi bi-clipboard fs-1 d-block mb-2"></i>
+                    {{ $course->lessons->isEmpty() ? 'Add a lesson first, then you can add assignments to it.' : 'No assignments yet.' }}
+                </div>
+            @endforelse
+        </div>
+    </div>
+
     <div class="card border-0 mt-4" id="students">
         <div class="card-body p-0">
             <div class="p-4 pb-3">

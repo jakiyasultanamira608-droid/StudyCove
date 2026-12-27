@@ -67,6 +67,11 @@ class CourseController extends Controller
         return view('instructor.courses.show', [
             'course' => $course,
             'enrollments' => $course->enrollments()->with('user')->latest('enrolled_at')->get(),
+            'assignments' => $course->assignments()
+                ->with('lesson')
+                ->withCount(['submissions', 'submissions as graded_count' => fn ($submissions) => $submissions->whereNotNull('grade')])
+                ->orderBy('due_date')
+                ->get(),
             'progressByStudent' => $completedByStudent->map(
                 fn (int $completed): int => $progress->percentage($completed, $course->lessons->count()),
             ),

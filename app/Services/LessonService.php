@@ -59,6 +59,7 @@ class LessonService
     public function delete(Lesson $lesson): void
     {
         $attachment = $lesson->attachment;
+        $submissionFiles = AssignmentService::submissionFilesOf($lesson);
 
         DB::transaction(function () use ($lesson): void {
             $lesson->delete();
@@ -71,6 +72,8 @@ class LessonService
         if ($attachment !== null) {
             $this->deleteAttachment($attachment);
         }
+
+        AssignmentService::deleteSubmissionFiles($submissionFiles);
     }
 
     /**
