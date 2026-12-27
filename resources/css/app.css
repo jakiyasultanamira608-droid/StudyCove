@@ -594,6 +594,83 @@ body {
     font-size: 0.8rem;
 }
 
+/* Clickable 1-5 stars. The inputs are in the order 5..1 and shown reversed, so a chosen
+   or hovered star also lights up every star on its left. */
+.star-picker {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 0.25rem;
+}
+
+.star-picker label {
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--sc-line);
+    cursor: pointer;
+    transition: color 0.12s ease;
+}
+
+.star-picker input:checked ~ label,
+.star-picker label:hover,
+.star-picker label:hover ~ label {
+    color: #f5a524;
+}
+
+.star-picker input:focus-visible + label {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+}
+
+/* ---------- Notifications ---------- */
+.notification-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--sc-line);
+}
+
+.notification-row:last-child {
+    border-bottom: 0;
+}
+
+.notification-dot {
+    flex-shrink: 0;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: 0.45rem;
+    border-radius: 50%;
+    background-color: transparent;
+}
+
+.notification-row.is-unread {
+    background-color: var(--sc-canvas);
+}
+
+.notification-row.is-unread .notification-dot {
+    background-color: var(--bs-primary);
+}
+
+.notification-row.is-unread .notification-message {
+    font-weight: 600;
+}
+
+.notification-message {
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+a.notification-message:hover {
+    text-decoration: underline;
+}
+
+.notification-count {
+    font-size: 0.7rem;
+    line-height: 1;
+    padding: 0.25rem 0.45rem;
+}
+
 /* ---------- Learning page ---------- */
 .lesson-nav .lesson-nav-item {
     display: flex;

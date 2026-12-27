@@ -38,6 +38,16 @@
                     @endguest
 
                     @auth
+                        @php($unreadNotifications = auth()->user()->unreadNotificationsCount())
+                        <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary position-relative align-self-start align-self-lg-center"
+                           title="Notifications" aria-label="Notifications{{ $unreadNotifications > 0 ? ', '.$unreadNotifications.' unread' : '' }}">
+                            <i class="bi bi-bell"></i>
+                            @if ($unreadNotifications > 0)
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-primary notification-count">
+                                    {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
+                                </span>
+                            @endif
+                        </a>
                         <div class="dropdown">
                             <button class="btn btn-outline-secondary d-flex align-items-center gap-2 ps-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <x-avatar :user="auth()->user()" />

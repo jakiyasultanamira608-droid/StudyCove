@@ -135,6 +135,13 @@
                             </div>
                         </div>
 
+                        @if ($enrollment?->isActive() && $progress === 100)
+                            <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-0">
+                                <span><i class="bi bi-trophy me-1"></i> You completed every lesson of this course.</span>
+                                <a href="{{ route('courses.show', $course) }}#your-review" class="btn btn-sm btn-success">Rate this course</a>
+                            </div>
+                        @endif
+
                         @unless ($enrollment)
                             <p class="small text-body-secondary mt-3 mb-0">
                                 <i class="bi bi-eye me-1"></i> You are previewing this lesson as {{ auth()->user()->isAdmin() ? 'an administrator' : 'the instructor' }}.

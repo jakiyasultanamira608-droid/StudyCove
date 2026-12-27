@@ -70,8 +70,17 @@
                 </div>
 
                 <h2 class="h5 fw-semibold mb-3" id="reviews">Reviews</h2>
+
+                @if ($canReview || $ownReview)
+                    <x-review-form :course="$course" :review="$ownReview" />
+                @elseif ($enrollment && $lessonCount > 0)
+                    <p class="small text-body-secondary mb-4">
+                        <i class="bi bi-star me-1"></i> Complete every lesson to review this course.
+                    </p>
+                @endif
+
                 @forelse ($reviews as $review)
-                    <div class="card border-0 mb-3">
+                    <div class="card border-0 mb-3" id="review-{{ $review->id }}">
                         <div class="card-body p-4">
                             <div class="d-flex align-items-center gap-2 mb-2">
                                 <x-avatar :user="$review->user" />

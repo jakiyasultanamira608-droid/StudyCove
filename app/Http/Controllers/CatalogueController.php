@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Review;
 use App\Services\LessonProgressService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -74,12 +75,16 @@ class CatalogueController extends Controller
             $request->session()->put('url.intended', route('courses.show', $course));
         }
 
+        $ownReview = $enrollment ? $user->reviews()->where('course_id', $course->id)->first() : null;
+
         return view('catalogue.show', [
             'course' => $course,
             'reviews' => $course->reviews()->with('user')->latest()->paginate(5, pageName: 'reviews'),
             'enrollment' => $enrollment,
             'completedLessonIds' => $completedLessonIds,
             'progress' => $this->progress->percentage($completedLessonIds->count(), $course->lessons->count()),
+            'ownReview' => $ownReview,
+            'canReview' => $ownReview === null && $enrollment !== null && $user->can('create', [Review::class, $course]),
         ]);
     }
 }

@@ -7,6 +7,7 @@ use App\Mail\InstructorApprovedMail;
 use App\Models\InstructorProfile;
 use App\Models\RejectedApplication;
 use App\Models\User;
+use App\Models\UserNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
@@ -31,6 +32,13 @@ class InstructorApplicationReviewService
 
         $instructor = $profile->user;
         $token = Password::broker()->createToken($instructor);
+
+        UserNotification::create([
+            'user_id' => $instructor->id,
+            'message' => 'Welcome to StudyCove! Your instructor application was approved. You can now create your first course.',
+            'link' => route('instructor.courses.create', absolute: false),
+            'is_read' => false,
+        ]);
 
         Mail::to($instructor->email)->queue(new InstructorApprovedMail(
             $instructor->full_name,

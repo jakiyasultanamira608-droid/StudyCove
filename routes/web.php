@@ -20,18 +20,21 @@ use App\Http\Controllers\Instructor\AssignmentController as InstructorAssignment
 use App\Http\Controllers\Instructor\CourseController as InstructorCourseController;
 use App\Http\Controllers\Instructor\DashboardController as InstructorDashboardController;
 use App\Http\Controllers\Instructor\LessonController as InstructorLessonController;
+use App\Http\Controllers\Instructor\ReviewController as InstructorReviewController;
 use App\Http\Controllers\Instructor\SubmissionController as InstructorSubmissionController;
 use App\Http\Controllers\InstructorAccessRequestController;
 use App\Http\Controllers\InstructorApplicationController;
 use App\Http\Controllers\InstructorInvitationController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttachmentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
 use App\Http\Controllers\Student\AssignmentController as StudentAssignmentController;
 use App\Http\Controllers\Student\CheckoutController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\SubmissionController as StudentSubmissionController;
 use App\Http\Controllers\SubmissionFileController;
 use Illuminate\Support\Facades\Route;
@@ -78,11 +81,21 @@ Route::middleware('auth')->group(function () {
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [ProfilePasswordController::class, 'update'])->name('profile.password.update');
 
+    /* Notifications (FR-18) */
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+
     Route::middleware('role:student')->prefix('student')->name('student.')->group(function () {
         Route::get('dashboard', StudentDashboardController::class)->name('dashboard');
         Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
         Route::get('assignments', [StudentAssignmentController::class, 'index'])->name('assignments.index');
     });
+
+    /* Reviewing a completed course (FR-17) */
+    Route::put('courses/{course}/review', [StudentReviewController::class, 'save'])
+        ->middleware(['role:student', 'throttle:10,1'])->name('reviews.save');
 
     /* Handing in assignments (FR-14) */
     Route::post('assignments/{assignment}/submission', [StudentSubmissionController::class, 'store'])
@@ -117,6 +130,10 @@ Route::middleware('auth')->group(function () {
         /* Grading (FR-15) */
         Route::get('submissions', [InstructorSubmissionController::class, 'index'])->name('submissions.index');
         Route::put('submissions/{submission}/grade', [InstructorSubmissionController::class, 'grade'])->name('submissions.grade');
+
+        /* Reviews and replies (FR-17) */
+        Route::get('reviews', [InstructorReviewController::class, 'index'])->name('reviews.index');
+        Route::put('reviews/{review}/reply', [InstructorReviewController::class, 'reply'])->name('reviews.reply');
     });
 
     Route::get('lessons/{lesson}/attachment', LessonAttachmentController::class)->name('lessons.attachment');

@@ -82,6 +82,14 @@ class User extends Authenticatable
         return $this->hasMany(UserNotification::class);
     }
 
+    /**
+     * Shown in the navbar and the sidebar; counted once per request.
+     */
+    public function unreadNotificationsCount(): int
+    {
+        return once(fn (): int => $this->userNotifications()->unread()->count());
+    }
+
     public function enrollmentFor(Course $course): ?Enrollment
     {
         return $this->enrollments()->where('course_id', $course->id)->first();

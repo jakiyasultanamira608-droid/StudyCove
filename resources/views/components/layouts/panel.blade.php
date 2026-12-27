@@ -60,6 +60,9 @@
                                     <a href="{{ route($routeName) }}" @class(['nav-link', 'active' => $isActive])
                                        @if ($isActive) aria-current="page" @endif>
                                         <i class="bi {{ $icon }}"></i> {{ $label }}
+                                        @if ($routeName === 'notifications.index' && $user->unreadNotificationsCount() > 0)
+                                            <span class="badge rounded-pill text-bg-primary notification-count ms-auto">{{ $user->unreadNotificationsCount() }}<span class="visually-hidden"> unread</span></span>
+                                        @endif
                                     </a>
                                 @endif
                             @endforeach
