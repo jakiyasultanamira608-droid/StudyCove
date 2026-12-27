@@ -19,7 +19,7 @@ class DashboardAccessTest extends TestCase
 
         $this->actingAs($student)->get(route('student.dashboard'))->assertOk()->assertSee('Enrolled courses');
         $this->actingAs($instructor)->get(route('instructor.dashboard'))->assertOk()->assertSee('Submissions to grade');
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Courses awaiting approval');
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Successful payments');
     }
 
     public function test_student_cannot_open_the_admin_or_instructor_dashboard(): void

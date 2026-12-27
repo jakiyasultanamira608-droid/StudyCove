@@ -360,6 +360,13 @@ body {
     font-weight: 600;
 }
 
+.grade-badge-sm {
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.95rem;
+}
+
 .feature-visual {
     border-radius: var(--sc-radius-lg);
     padding: 2.5rem;

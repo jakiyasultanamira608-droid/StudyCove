@@ -207,7 +207,8 @@
                                 <th class="ps-4">Student</th>
                                 <th>Status</th>
                                 <th>Enrolled</th>
-                                <th class="pe-4" style="min-width: 10rem;">Progress</th>
+                                <th style="min-width: 10rem;">Progress</th>
+                                <th class="pe-4">Last activity</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -230,7 +231,11 @@
                                         @endif
                                     </td>
                                     <td class="small text-body-secondary">{{ $enrollment->enrolled_at?->format('j M Y') }}</td>
-                                    <td class="pe-4"><x-progress-bar :percent="$progressByStudent[$enrollment->user_id] ?? 0" /></td>
+                                    <td><x-progress-bar :percent="$progressByStudent[$enrollment->user_id] ?? 0" /></td>
+                                    @php($lastActivity = $lastActivityByStudent[$enrollment->user_id] ?? $enrollment->enrolled_at)
+                                    <td class="small text-body-secondary pe-4 text-nowrap" title="{{ $lastActivity?->format('j M Y, g:i A') }}">
+                                        {{ $lastActivity?->diffForHumans() ?? '—' }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InstructorApplicationController as AdminInstructorApplicationController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -162,5 +163,11 @@ Route::middleware('auth')->group(function () {
         Route::post('courses/{course}/reject', [AdminCourseController::class, 'reject'])->name('courses.reject');
 
         Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+
+        /* User accounts (FR-21) */
+        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::post('users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
+        Route::post('users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
     });
 });

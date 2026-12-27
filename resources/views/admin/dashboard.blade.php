@@ -37,4 +37,25 @@
             </a>
         </div>
     </div>
+
+    <div class="d-flex align-items-center justify-content-between mt-5 mb-3">
+        <h2 class="h5 fw-semibold mb-0">Latest payments</h2>
+        <a href="{{ route('admin.payments.index') }}" class="small text-link-arrow">All payments</a>
+    </div>
+    <div class="card border-0">
+        <div class="card-body p-0">
+            @forelse ($recentPayments as $payment)
+                <div class="lesson-row">
+                    <span class="lesson-number"><i class="bi bi-cash"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold small text-truncate">{{ $payment->course->title }}</div>
+                        <div class="small text-body-secondary">{{ $payment->user->full_name }} · {{ $payment->created_at->format('j M Y') }}</div>
+                    </div>
+                    <span class="fw-semibold small">{{ $payment->formattedAmount() }}</span>
+                </div>
+            @empty
+                <div class="text-body-secondary p-4">No successful payments yet.</div>
+            @endforelse
+        </div>
+    </div>
 </x-layouts.panel>

@@ -72,6 +72,7 @@ class CourseController extends Controller
                 ->withCount(['submissions', 'submissions as graded_count' => fn ($submissions) => $submissions->whereNotNull('grade')])
                 ->orderBy('due_date')
                 ->get(),
+            'lastActivityByStudent' => $progress->lastActivityByStudent($course),
             'progressByStudent' => $completedByStudent->map(
                 fn (int $completed): int => $progress->percentage($completed, $course->lessons->count()),
             ),

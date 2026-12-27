@@ -3,39 +3,68 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Services\LessonProgressService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Student dashboard (FR-22): courses with progress, pending payments, upcoming deadlines and recent grades.
+ */
 class DashboardController extends Controller
 {
     public function __invoke(Request $request, LessonProgressService $progress): View
     {
         $student = $request->user();
 
-        $recentEnrollments = $student->enrollments()
+        $enrollments = $student->enrollments()
             ->with(['course' => fn ($course) => $course->withCount('lessons')])
             ->latest('enrolled_at')
-            ->take(3)
             ->get();
 
         $completedByCourse = $progress->completedCountsByCourse($student);
+        $progressByCourse = $enrollments->mapWithKeys(fn (Enrollment $enrollment): array => [
+            $enrollment->course_id => $progress->percentage($completedByCourse[$enrollment->course_id] ?? 0, $enrollment->course->lessons_count),
+        ]);
+
+        $upcomingAssignments = Assignment::with('lesson.course')
+            ->where('due_date', '>', now())
+            ->whereHas('lesson.course', fn (Builder $course) => $course
+                ->where('status', Course::STATUS_APPROVED)
+                ->whereHas('enrollments', fn (Builder $enrollment) => $enrollment
+                    ->where('user_id', $student->id)
+                    ->where('status', Enrollment::STATUS_ACTIVE)))
+            ->whereDoesntHave('submissions', fn (Builder $submission) => $submission->where('user_id', $student->id))
+            ->orderBy('due_date')
+            ->get();
+
+        $activeEnrollments = $enrollments->filter(fn (Enrollment $enrollment): bool => $enrollment->isActive());
+        $pendingPayments = $enrollments->filter(fn (Enrollment $enrollment): bool => $enrollment->isPending())->values();
 
         return view('student.dashboard', [
             'stats' => [
-                ['label' => 'Enrolled courses', 'value' => $student->enrollments()->where('status', Enrollment::STATUS_ACTIVE)->count(), 'icon' => 'bi-journal-bookmark'],
-                ['label' => 'Lessons completed', 'value' => $student->lessonProgress()->where('is_completed', true)->count(), 'icon' => 'bi-check2-circle'],
-                ['label' => 'Assignments submitted', 'value' => $student->submissions()->count(), 'icon' => 'bi-upload'],
-                ['label' => 'Unread notifications', 'value' => $student->userNotifications()->where('is_read', false)->count(), 'icon' => 'bi-bell'],
+                ['label' => 'Enrolled courses', 'value' => $enrollments->count(), 'icon' => 'bi-journal-bookmark'],
+                [
+                    'label' => 'Courses completed',
+                    'value' => $activeEnrollments->filter(fn (Enrollment $enrollment): bool => $progressByCourse[$enrollment->course_id] === 100)->count(),
+                    'icon' => 'bi-trophy',
+                ],
+                ['label' => 'Assignments to do', 'value' => $upcomingAssignments->count(), 'icon' => 'bi-clipboard'],
+                ['label' => 'Pending payments', 'value' => $pendingPayments->count(), 'icon' => 'bi-hourglass-split'],
             ],
-            'recentEnrollments' => $recentEnrollments,
-            'progressByCourse' => $recentEnrollments->mapWithKeys(fn (Enrollment $enrollment): array => [
-                $enrollment->course_id => $progress->percentage(
-                    $completedByCourse[$enrollment->course_id] ?? 0,
-                    $enrollment->course->lessons_count,
-                ),
-            ]),
+            'activeEnrollments' => $activeEnrollments->take(4)->values(),
+            'pendingPayments' => $pendingPayments,
+            'progressByCourse' => $progressByCourse,
+            'upcomingAssignments' => $upcomingAssignments->take(5),
+            'recentGrades' => $student->submissions()
+                ->with('assignment.lesson.course')
+                ->whereNotNull('grade')
+                ->latest('graded_at')
+                ->take(5)
+                ->get(),
         ]);
     }
 }
