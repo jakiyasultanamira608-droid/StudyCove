@@ -9,9 +9,11 @@
             <i class="bi bi-arrow-left"></i> All courses
         </a>
 
-        @error('enrollment')
-            <div class="alert alert-danger">{{ $message }}</div>
-        @enderror
+        @foreach (['enrollment', 'payment'] as $errorKey)
+            @error($errorKey)
+                <div class="alert alert-danger">{{ $message }}</div>
+            @enderror
+        @endforeach
 
         <div class="row g-4 g-lg-5">
             <div class="col-lg-8">

@@ -1,8 +1,7 @@
 <x-layouts.app title="Courses">
     <section class="container py-4 py-lg-5">
         <div class="text-center mb-5">
-            <h1 class="display-title mb-3" style="font-size: clamp(2.25rem, 5vw, 3.5rem);">Find your next <em>course</em></h1>
-            <p class="lead-muted mx-auto mb-0" style="max-width: 36rem;">Every course here was reviewed and approved before it went live.</p>
+            <h1 class="display-title mb-0" style="font-size: clamp(2.25rem, 5vw, 3.5rem);">Find your next <em>course</em></h1>
         </div>
 
         <form method="GET" action="{{ route('courses.index') }}" class="card border-0 mb-4" role="search">

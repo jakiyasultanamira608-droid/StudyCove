@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InstructorApplicationController as AdminInstructorApplicationController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttachmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
+use App\Http\Controllers\Student\CheckoutController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -76,6 +78,13 @@ Route::middleware('auth')->group(function () {
         Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
     });
 
+    /* Simulated payment (FR-12) */
+    Route::middleware('role:student')->group(function () {
+        Route::get('courses/{course}/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+        Route::post('payments/{payment}/confirm', [CheckoutController::class, 'confirm'])->middleware('throttle:10,1')->name('checkout.confirm');
+        Route::post('payments/{payment}/cancel', [CheckoutController::class, 'cancel'])->middleware('throttle:10,1')->name('checkout.cancel');
+    });
+
     /* Enrolling and learning (FR-11, FR-13). Who may do what is checked by the policies. */
     Route::post('courses/{course}/enroll', [EnrollmentController::class, 'store'])->middleware('throttle:10,1')->name('courses.enroll');
     Route::get('courses/{course}/learn', [LearnController::class, 'start'])->name('courses.learn');
@@ -118,5 +127,7 @@ Route::middleware('auth')->group(function () {
         Route::get('courses/{course}', [AdminCourseController::class, 'show'])->name('courses.show');
         Route::post('courses/{course}/approve', [AdminCourseController::class, 'approve'])->name('courses.approve');
         Route::post('courses/{course}/reject', [AdminCourseController::class, 'reject'])->name('courses.reject');
+
+        Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
     });
 });

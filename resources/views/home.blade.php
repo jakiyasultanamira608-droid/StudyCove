@@ -16,7 +16,11 @@
                 @else
                     <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Start learning</a>
                 @endif
-                <a href="{{ Route::has('instructor.apply') ? route('instructor.apply') : '#teach' }}" class="btn btn-light btn-lg">I want to teach</a>
+                @auth
+                    <a href="{{ route('dashboard') }}" class="btn btn-light btn-lg">Go to my dashboard</a>
+                @else
+                    <a href="{{ route('instructor.apply') }}" class="btn btn-light btn-lg">I want to teach</a>
+                @endauth
             </div>
             <div class="d-flex flex-wrap justify-content-center gap-4 mt-5 small text-body-secondary">
                 <span><i class="bi bi-patch-check text-primary me-1"></i> Reviewed courses</span>
@@ -88,7 +92,8 @@
         </section>
     @endif
 
-    {{-- Learn / teach segmented sections --}}
+    {{-- Learn / teach segmented sections: an introduction for visitors only --}}
+    @guest
     <section class="container py-5 my-lg-4 text-center" id="teach">
         <h2 class="section-title mb-4">One place to learn and to teach</h2>
 
@@ -142,6 +147,7 @@
             </div>
         </div>
     </section>
+    @endguest
 
     {{-- Feature: feedback --}}
     <section class="container py-5">
@@ -205,7 +211,8 @@
         </div>
     </section>
 
-    {{-- Closing call to action --}}
+    {{-- Closing call to action: visitors only, signed-in users already have an account --}}
+    @guest
     <section class="container py-5">
         <div class="card border-0 text-center">
             <div class="card-body p-5">
@@ -218,4 +225,5 @@
             </div>
         </div>
     </section>
+    @endguest
 </x-layouts.app>
