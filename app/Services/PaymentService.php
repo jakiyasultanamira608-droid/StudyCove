@@ -70,13 +70,13 @@ class PaymentService
 
     /**
      * SSLCommerz sent the student back as paid. The browser's word is never trusted: the payment is
-     * confirmed with SSLCommerz by its val_id and must match our own order reference, amount and currency.
+     * confirmed with SSLCommerz by its val_id and must match this attempt, our amount and currency.
      *
-     * Returns the matching payment (whatever its outcome), or null when the order reference is unknown.
+     * Returns the matching payment (whatever its outcome), or null when the transaction is not ours.
      */
-    public function completeOnlinePayment(string $orderRef, string $valId): ?Payment
+    public function completeOnlinePayment(string $transactionId, string $valId): ?Payment
     {
-        $payment = Payment::where('order_ref', $orderRef)->first();
+        $payment = $this->paymentForTransaction($transactionId);
 
         if ($payment === null || $payment->isSuccessful()) {
             return $payment;
@@ -85,12 +85,12 @@ class PaymentService
         $record = $valId === '' ? null : $this->gateway->validatedPayment($valId);
 
         $matches = $record !== null
-            && ($record['tran_id'] ?? null) === $payment->order_ref
+            && ($record['tran_id'] ?? null) === $transactionId
             && ($record['currency_type'] ?? $record['currency'] ?? null) === 'BDT'
             && round((float) ($record['currency_amount'] ?? $record['amount'] ?? -1), 2) === round((float) $payment->amount, 2);
 
         if (! $matches) {
-            Log::warning('SSLCommerz payment did not match the order.', ['order_ref' => $orderRef, 'val_id' => $valId]);
+            Log::warning('SSLCommerz payment did not match the order.', ['tran_id' => $transactionId, 'val_id' => $valId]);
 
             return $payment;
         }
@@ -107,15 +107,25 @@ class PaymentService
     /**
      * SSLCommerz sent the student back after a failed or cancelled payment. The enrollment stays Pending.
      */
-    public function failOnlinePayment(string $orderRef): ?Payment
+    public function failOnlinePayment(string $transactionId): ?Payment
     {
-        $payment = Payment::where('order_ref', $orderRef)->first();
+        $payment = $this->paymentForTransaction($transactionId);
 
         if ($payment?->isPending()) {
             $this->cancel($payment);
         }
 
         return $payment?->fresh();
+    }
+
+    /**
+     * Find our payment from an SSLCommerz tran_id (order reference plus an attempt suffix).
+     */
+    private function paymentForTransaction(string $transactionId): ?Payment
+    {
+        $orderRef = SslCommerzGateway::orderRefFromTransactionId($transactionId);
+
+        return $orderRef === null ? null : Payment::where('order_ref', $orderRef)->first();
     }
 
     /**

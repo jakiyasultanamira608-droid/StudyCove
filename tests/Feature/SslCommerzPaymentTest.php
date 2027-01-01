@@ -59,12 +59,27 @@ class SslCommerzPaymentTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === 'https://sandbox.sslcommerz.com/gwprocess/v4/api.php'
             && $request['store_id'] === 'teststore'
             && $request['store_passwd'] === 'test-secret'
-            && $request['tran_id'] === $payment->order_ref
+            && preg_match('/^'.preg_quote($payment->order_ref, '/').'-[A-Z0-9]{4}$/', $request['tran_id']) === 1
             && $request['total_amount'] === '500.00'
             && $request['currency'] === 'BDT'
             && $request['success_url'] === route('payments.sslcommerz.success')
             && $request['cus_name'] === 'Ayesha Rahman'
             && $request['cus_phone'] === '01711000201');
+    }
+
+    public function test_paying_again_for_the_same_order_uses_a_new_transaction_id(): void
+    {
+        $this->fakeGateway();
+        $payment = $this->openCheckout();
+
+        $this->actingAs($this->student)->post(route('checkout.pay', $payment))->assertRedirect(self::GATEWAY_PAGE);
+        $this->actingAs($this->student)->post(route('checkout.pay', $payment))->assertRedirect(self::GATEWAY_PAGE);
+
+        $transactionIds = Http::recorded()->map(fn (array $exchange): string => $exchange[0]['tran_id']);
+
+        $this->assertCount(2, $transactionIds);
+        $this->assertNotSame($transactionIds[0], $transactionIds[1]);
+        $this->assertTrue($payment->fresh()->isPending());
     }
 
     public function test_a_refused_session_shows_the_gateway_reason(): void
@@ -83,7 +98,7 @@ class SslCommerzPaymentTest extends TestCase
         $payment = $this->openCheckout();
         $this->fakeGateway(validation: $this->validRecord($payment));
 
-        $response = $this->post(route('payments.sslcommerz.success'), ['tran_id' => $payment->order_ref, 'val_id' => 'VAL123', 'status' => 'VALID'])
+        $response = $this->post(route('payments.sslcommerz.success'), ['tran_id' => $this->attempt($payment), 'val_id' => 'VAL123', 'status' => 'VALID'])
             ->assertStatus(303)
             ->assertRedirect(route('checkout.result', ['payment' => $payment->id, 'outcome' => 'paid']));
 
@@ -109,7 +124,7 @@ class SslCommerzPaymentTest extends TestCase
         $payment = $this->openCheckout();
         $this->fakeGateway(validation: ['status' => 'INVALID_TRANSACTION']);
 
-        $this->post(route('payments.sslcommerz.success'), ['tran_id' => $payment->order_ref, 'val_id' => 'FAKE', 'status' => 'VALID']);
+        $this->post(route('payments.sslcommerz.success'), ['tran_id' => $this->attempt($payment), 'val_id' => 'FAKE', 'status' => 'VALID']);
 
         $this->assertTrue($payment->fresh()->isPending());
         $this->assertTrue($this->student->enrollmentFor($this->course)->isPending());
@@ -128,7 +143,7 @@ class SslCommerzPaymentTest extends TestCase
             Http::preventStrayRequests();
             $this->fakeGateway(validation: [...$this->validRecord($payment), ...$changed]);
 
-            $this->post(route('payments.sslcommerz.success'), ['tran_id' => $payment->order_ref, 'val_id' => 'VAL123']);
+            $this->post(route('payments.sslcommerz.success'), ['tran_id' => $this->attempt($payment), 'val_id' => 'VAL123']);
 
             $this->assertTrue($payment->fresh()->isPending(), 'Accepted a payment with '.json_encode($changed));
         }
@@ -138,7 +153,7 @@ class SslCommerzPaymentTest extends TestCase
     {
         $payment = $this->openCheckout();
 
-        $this->post(route('payments.sslcommerz.cancel'), ['tran_id' => $payment->order_ref])
+        $this->post(route('payments.sslcommerz.cancel'), ['tran_id' => $this->attempt($payment)])
             ->assertRedirect(route('checkout.result', ['payment' => $payment->id, 'outcome' => 'cancelled']));
 
         $this->assertSame(Payment::STATUS_FAILED, $payment->fresh()->status);
@@ -151,7 +166,7 @@ class SslCommerzPaymentTest extends TestCase
         $retry = $this->openCheckout();
         $this->assertNotSame($payment->order_ref, $retry->order_ref);
 
-        $this->post(route('payments.sslcommerz.fail'), ['tran_id' => $retry->order_ref]);
+        $this->post(route('payments.sslcommerz.fail'), ['tran_id' => $this->attempt($retry)]);
         $this->actingAs($this->student)->get(route('checkout.result', ['payment' => $retry->id, 'outcome' => 'failed']))
             ->assertSessionHas('warning', 'The payment did not go through. No money was taken. You can try again from the course page.');
     }
@@ -161,8 +176,8 @@ class SslCommerzPaymentTest extends TestCase
         $payment = $this->openCheckout();
         $this->fakeGateway(validation: $this->validRecord($payment));
 
-        $this->post(route('payments.sslcommerz.ipn'), ['tran_id' => $payment->order_ref, 'val_id' => 'VAL123', 'status' => 'VALID'])->assertOk();
-        $this->post(route('payments.sslcommerz.success'), ['tran_id' => $payment->order_ref, 'val_id' => 'VAL123']);
+        $this->post(route('payments.sslcommerz.ipn'), ['tran_id' => $this->attempt($payment), 'val_id' => 'VAL123', 'status' => 'VALID'])->assertOk();
+        $this->post(route('payments.sslcommerz.success'), ['tran_id' => $this->attempt($payment), 'val_id' => 'VAL123']);
 
         $this->assertTrue($payment->fresh()->isSuccessful());
         $this->assertSame(1, Payment::where('status', Payment::STATUS_SUCCESS)->count());
@@ -200,7 +215,7 @@ class SslCommerzPaymentTest extends TestCase
     {
         return [
             'status' => 'VALID',
-            'tran_id' => $payment->order_ref,
+            'tran_id' => $this->attempt($payment),
             'val_id' => 'VAL123',
             'amount' => '500.00',
             'store_amount' => '487.50',
@@ -210,6 +225,14 @@ class SslCommerzPaymentTest extends TestCase
             'bank_tran_id' => 'BANK-TRX-9876',
             'card_type' => 'BKASH-BKash',
         ];
+    }
+
+    /**
+     * The tran_id SSLCommerz sends back for one attempt to pay this order.
+     */
+    private function attempt(Payment $payment): string
+    {
+        return $payment->order_ref.'-AB12';
     }
 
     private function openCheckout(): Payment

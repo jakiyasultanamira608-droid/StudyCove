@@ -61,15 +61,6 @@
                 </form>
             </div>
         @else
-            <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
-                <i class="bi bi-shield-check mt-1"></i>
-                <div class="small">
-                    You pay on the secure <strong>SSLCommerz</strong> page with bKash, Nagad, Rocket or a card.
-                    StudyCove never sees your card number, PIN or mobile banking password.
-                    <span class="d-block mt-1 text-body-secondary">Test mode: this uses the SSLCommerz sandbox, so no real money is transferred.</span>
-                </div>
-            </div>
-
             <form method="POST" action="{{ route('checkout.pay', $payment) }}">
                 @csrf
                 <button type="submit" class="btn btn-primary btn-lg w-100">

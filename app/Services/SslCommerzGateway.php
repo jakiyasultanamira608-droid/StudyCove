@@ -6,6 +6,7 @@ use App\Models\Payment;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,6 +20,8 @@ use Illuminate\Validation\ValidationException;
 class SslCommerzGateway
 {
     private const TIMEOUT_SECONDS = 30;
+
+    private const ATTEMPT_SUFFIX_LENGTH = 4;
 
     /**
      * Start a payment session and return the SSLCommerz page the student is sent to.
@@ -36,8 +39,7 @@ class SslCommerzGateway
                 'store_passwd' => $this->storePassword(),
                 'total_amount' => number_format((float) $payment->amount, 2, '.', ''),
                 'currency' => 'BDT',
-                // Our order reference is the gateway's transaction ID, so a returning payment can be matched.
-                'tran_id' => $payment->order_ref,
+                'tran_id' => self::newTransactionId($payment->order_ref),
                 'success_url' => route('payments.sslcommerz.success'),
                 'fail_url' => route('payments.sslcommerz.fail'),
                 'cancel_url' => route('payments.sslcommerz.cancel'),
@@ -109,6 +111,30 @@ class SslCommerzGateway
         }
 
         return $record;
+    }
+
+    /**
+     * SSLCommerz accepts each tran_id only once, but a student may press Pay again for the same order
+     * (after going back or cancelling). Every attempt therefore gets its own tran_id: the order
+     * reference followed by a short random suffix, e.g. ORD-20270101-PB0JEH-7K2Q.
+     */
+    public static function newTransactionId(string $orderRef): string
+    {
+        return $orderRef.'-'.Str::upper(Str::random(self::ATTEMPT_SUFFIX_LENGTH));
+    }
+
+    /**
+     * The order reference a tran_id was made for, or null when it is not one of ours.
+     */
+    public static function orderRefFromTransactionId(string $transactionId): ?string
+    {
+        $suffixLength = self::ATTEMPT_SUFFIX_LENGTH + 1;
+
+        if (strlen($transactionId) <= $suffixLength || $transactionId[strlen($transactionId) - $suffixLength] !== '-') {
+            return null;
+        }
+
+        return substr($transactionId, 0, -$suffixLength);
     }
 
     private function url(string $path): string
