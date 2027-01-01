@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A simulated course payment (FR-12). No card or mobile banking details are ever stored.
+ * A course payment (FR-12), made through the SSLCommerz sandbox or the demo payment.
+ * trx_id is SSLCommerz's bank transaction ID; no card or mobile banking details are ever stored.
  */
 class Payment extends Model
 {

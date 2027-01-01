@@ -24,6 +24,9 @@ class PaymentTest extends TestCase
     {
         parent::setUp();
 
+        // These tests cover the built-in demo payment; SslCommerzPaymentTest covers the gateway.
+        config(['services.demo_payment' => true]);
+
         $this->student = User::factory()->create();
         $this->course = Course::factory()->approved()->create(['title' => 'Basic PHP', 'price' => 500]);
         Enrollment::factory()->pending()->create(['user_id' => $this->student->id, 'course_id' => $this->course->id]);
@@ -35,7 +38,7 @@ class PaymentTest extends TestCase
             ->assertOk()
             ->assertSee('Basic PHP')
             ->assertSee('৳500')
-            ->assertSee('simulated payment');
+            ->assertSee('Demo payment mode');
 
         $payment = Payment::sole();
         $this->assertSame(Payment::STATUS_PENDING, $payment->status);
@@ -132,6 +135,21 @@ class PaymentTest extends TestCase
         $this->actingAs($otherStudent)->post(route('checkout.cancel', $payment))->assertForbidden();
 
         $this->assertTrue($payment->fresh()->isPending());
+    }
+
+    public function test_the_demo_payment_is_refused_while_it_is_switched_off(): void
+    {
+        $payment = $this->openCheckout();
+        config(['services.demo_payment' => false]);
+
+        $this->actingAs($this->student)->get(route('checkout.show', $this->course))
+            ->assertDontSee(route('checkout.confirm', $payment))
+            ->assertSee(route('checkout.pay', $payment));
+
+        $this->actingAs($this->student)->post(route('checkout.confirm', $payment))->assertNotFound();
+
+        $this->assertTrue($payment->fresh()->isPending());
+        $this->assertTrue($this->student->enrollmentFor($this->course)->isPending());
     }
 
     public function test_checkout_redirects_when_there_is_nothing_to_pay(): void

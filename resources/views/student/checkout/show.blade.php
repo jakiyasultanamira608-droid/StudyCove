@@ -5,7 +5,7 @@
         </a>
 
         <h1 class="display-title mb-2" style="font-size: clamp(2rem, 4.5vw, 2.75rem);">Checkout</h1>
-        <p class="text-body-secondary mb-4">Check the details, then confirm the payment to unlock every lesson.</p>
+        <p class="text-body-secondary mb-4">Check the details, then pay to unlock every lesson.</p>
 
         @error('payment')
             <div class="alert alert-danger">{{ $message }}</div>
@@ -39,25 +39,43 @@
             </div>
         </div>
 
-        <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
-            <i class="bi bi-shield-check mt-1"></i>
-            <div class="small">
-                <strong>This is a simulated payment.</strong> No real money is transferred and StudyCove never asks for
-                card numbers, PINs or mobile banking passwords.
+        @if ($demoPayment)
+            <div class="alert alert-warning d-flex gap-2 align-items-start mb-4">
+                <i class="bi bi-cone-striped mt-1"></i>
+                <div class="small">
+                    <strong>Demo payment mode.</strong> The payment gateway is switched off, so this payment is simulated.
+                    No real money is transferred.
+                </div>
             </div>
-        </div>
 
-        <div class="d-flex flex-column flex-sm-row gap-3">
-            <form method="POST" action="{{ route('checkout.confirm', $payment) }}" class="flex-grow-1">
+            <div class="d-flex flex-column flex-sm-row gap-3">
+                <form method="POST" action="{{ route('checkout.confirm', $payment) }}" class="flex-grow-1">
+                    @csrf
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-lock me-1"></i> Confirm payment of {{ $payment->formattedAmount() }}
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('checkout.cancel', $payment) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-light btn-lg w-100">Cancel</button>
+                </form>
+            </div>
+        @else
+            <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
+                <i class="bi bi-shield-check mt-1"></i>
+                <div class="small">
+                    You pay on the secure <strong>SSLCommerz</strong> page with bKash, Nagad, Rocket or a card.
+                    StudyCove never sees your card number, PIN or mobile banking password.
+                    <span class="d-block mt-1 text-body-secondary">Test mode: this uses the SSLCommerz sandbox, so no real money is transferred.</span>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('checkout.pay', $payment) }}">
                 @csrf
                 <button type="submit" class="btn btn-primary btn-lg w-100">
-                    <i class="bi bi-lock me-1"></i> Confirm payment of {{ $payment->formattedAmount() }}
+                    <i class="bi bi-lock me-1"></i> Pay {{ $payment->formattedAmount() }} with SSLCommerz
                 </button>
             </form>
-            <form method="POST" action="{{ route('checkout.cancel', $payment) }}">
-                @csrf
-                <button type="submit" class="btn btn-light btn-lg w-100">Cancel</button>
-            </form>
-        </div>
+        @endif
     </section>
 </x-layouts.app>

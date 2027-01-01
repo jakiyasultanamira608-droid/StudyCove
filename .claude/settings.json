@@ -13,7 +13,19 @@
       "PowerShell(php artisan migrate --no-interaction)",
       "PowerShell(php artisan tinker --execute 'echo json_encode\\(DB::table\\(\"course_instructor\"\\)->get\\([\"course_id\",\"user_id\"]\\)\\);')",
       "PowerShell(php C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\smoke_team.php C:/laragon/www/StudyCove)",
-      "PowerShell($f = \"C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\reset_ai.php\"; \\(Get-Content $f -Raw\\).Replace\\(\"['users',\", \"['course_instructor', 'users',\"\\) | Set-Content $f -Encoding utf8; php $f C:/laragon/www/StudyCove)"
+      "PowerShell($f = \"C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\reset_ai.php\"; \\(Get-Content $f -Raw\\).Replace\\(\"['users',\", \"['course_instructor', 'users',\"\\) | Set-Content $f -Encoding utf8; php $f C:/laragon/www/StudyCove)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:developer.sslcommerz.com)",
+      "PowerShell(Select-String -Path .env -Pattern '^\\(SSLCZ_\\\\w+|DEMO_PAYMENT\\)=' | ForEach-Object { $k, $v = $_.Line -split '=', 2; \"$k : \" + $\\(if \\($v.Trim\\(\\)\\) { if \\($k -match 'PASSWORD'\\) { \"set \\($\\($v.Trim\\(\\).Length\\) chars\\)\" } else { $v } } else { 'EMPTY' }\\) })",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Read(//c/laragon/www/StudyCove/resources/views/components/layouts/**)",
+      "PowerShell(php artisan route:list --path=payments -v)",
+      "PowerShell(php artisan make:test --phpunit SslCommerzPaymentTest --no-interaction)",
+      "PowerShell(php artisan test --compact tests/Feature/SslCommerzPaymentTest.php tests/Feature/PaymentTest.php)",
+      "PowerShell($f = 'routes/web.php'; $t = [IO.File]::ReadAllText\\(\\(Resolve-Path $f\\)\\); $t = $t.Replace\\('use Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ValidateCsrfToken;', 'use Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestForgery;'\\).Replace\\('ValidateCsrfToken::class, EnsureAccountCanUseApp::class', 'PreventRequestForgery::class, EnsureAccountCanUseApp::class'\\); [IO.File]::WriteAllText\\(\\(Resolve-Path $f\\), $t, \\(New-Object Text.UTF8Encoding $false\\)\\); vendor/bin/pint --dirty --format agent; php artisan test --compact tests/Feature/SslCommerzPaymentTest.php tests/Feature/PaymentTest.php 2>&1 | ForEach-Object { if \\($_.Length -gt 1500\\) { $_.Substring\\(0,1500\\) } else { $_ } })",
+      "PowerShell(php artisan test --compact 2>&1 | ForEach-Object { if \\($_.Length -gt 2500\\) { $_.Substring\\(0,2500\\) } else { $_ } })",
+      "PowerShell($f = \"C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\sslcz_live.php\"; $t = Get-Content $f -Raw; $t = $t.Replace\\('$enrollment = Enrollment::with\\([''user'', ''course'']\\)->where\\(''status'', ''pending''\\)->first\\(\\);', '$student = new App\\\\Models\\\\User\\([''full_name'' => ''Sandbox Tester'', ''email'' => ''sandbox-tester@studycove.test'', ''password'' => ''x'', ''role'' => ''student'', ''is_active'' => true]\\); $student->save\\(\\); $course = App\\\\Models\\\\Course::first\\(\\); $course->update\\([''status'' => ''approved'']\\); $enrollment = Enrollment::create\\([''user_id'' => $student->id, ''course_id'' => $course->id, ''status'' => ''pending'', ''enrolled_at'' => now\\(\\)]\\)->load\\([''user'', ''course'']\\);'\\); Set-Content $f $t -Encoding utf8; php $f C:/laragon/www/StudyCove)",
+      "PowerShell(php artisan tinker --execute 'echo App\\\\Models\\\\User::count\\(\\).\" users, \".App\\\\Models\\\\Payment::count\\(\\).\" payments, \".App\\\\Models\\\\Enrollment::count\\(\\).\" enrollments\";')"
     ]
   }
 }

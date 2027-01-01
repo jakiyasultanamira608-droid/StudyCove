@@ -13,7 +13,7 @@
             <div class="card border-0 h-100">
                 <div class="card-body p-4 small text-body-secondary d-flex align-items-center gap-2">
                     <i class="bi bi-info-circle fs-4 text-primary"></i>
-                    Payments are simulated. No real money moves and no card or mobile banking details are stored.
+                    Payments go through the SSLCommerz sandbox (test mode). No real money moves and no card or mobile banking details are stored.
                 </div>
             </div>
         </div>

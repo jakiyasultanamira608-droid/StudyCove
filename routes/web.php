@@ -32,6 +32,7 @@ use App\Http\Controllers\LessonAttachmentController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePasswordController;
+use App\Http\Controllers\SslCommerzCallbackController;
 use App\Http\Controllers\Student\AssignmentController as StudentAssignmentController;
 use App\Http\Controllers\Student\CheckoutController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
@@ -39,13 +40,32 @@ use App\Http\Controllers\Student\DashboardController as StudentDashboardControll
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\SubmissionController as StudentSubmissionController;
 use App\Http\Controllers\SubmissionFileController;
+use App\Http\Middleware\EnsureAccountCanUseApp;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', HomeController::class)->name('home');
 
 /* Course catalogue (FR-10) */
 Route::get('courses', [CatalogueController::class, 'index'])->name('courses.index');
 Route::get('courses/{course}', [CatalogueController::class, 'show'])->name('courses.show');
+
+/*
+ * SSLCommerz returns the student here with a cross-site POST, which carries no login cookie.
+ * No session (starting one would sign the student out) and no CSRF token; every payment is
+ * confirmed with SSLCommerz's validation API instead. See SslCommerzCallbackController.
+ */
+Route::prefix('payments/sslcommerz')->name('payments.sslcommerz.')
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, EnsureAccountCanUseApp::class])
+    ->middleware('throttle:30,1')
+    ->group(function () {
+        Route::post('success', [SslCommerzCallbackController::class, 'success'])->name('success');
+        Route::post('fail', [SslCommerzCallbackController::class, 'fail'])->name('fail');
+        Route::post('cancel', [SslCommerzCallbackController::class, 'cancel'])->name('cancel');
+        Route::post('ipn', [SslCommerzCallbackController::class, 'ipn'])->name('ipn');
+    });
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
@@ -103,9 +123,11 @@ Route::middleware('auth')->group(function () {
     Route::post('assignments/{assignment}/submission', [StudentSubmissionController::class, 'store'])
         ->middleware(['role:student', 'throttle:10,1'])->name('assignments.submit');
 
-    /* Simulated payment (FR-12) */
+    /* Payment through the SSLCommerz sandbox, with the demo payment as a backup (FR-12) */
     Route::middleware('role:student')->group(function () {
         Route::get('courses/{course}/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+        Route::post('payments/{payment}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:10,1')->name('checkout.pay');
+        Route::get('payments/{payment}/result', [CheckoutController::class, 'result'])->name('checkout.result');
         Route::post('payments/{payment}/confirm', [CheckoutController::class, 'confirm'])->middleware('throttle:10,1')->name('checkout.confirm');
         Route::post('payments/{payment}/cancel', [CheckoutController::class, 'cancel'])->middleware('throttle:10,1')->name('checkout.cancel');
     });

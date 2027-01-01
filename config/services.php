@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    /*
+    | SSLCommerz hosted checkout. StudyCove uses the sandbox only: no real money moves.
+    */
+    'sslcommerz' => [
+        'store_id' => env('SSLCZ_STORE_ID'),
+        'store_password' => env('SSLCZ_STORE_PASSWORD'),
+        'base_url' => env('SSLCZ_SANDBOX', true) ? 'https://sandbox.sslcommerz.com' : 'https://securepay.sslcommerz.com',
+    ],
+
+    /*
+    | The built-in demo payment (Confirm / Cancel without a gateway). Keep it off; switch it on
+    | only if the payment gateway is unavailable during a demonstration.
+    */
+    'demo_payment' => (bool) env('DEMO_PAYMENT', false),
+
 ];

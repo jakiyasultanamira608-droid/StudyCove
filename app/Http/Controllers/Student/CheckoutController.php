@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Simulated checkout for a pending paid enrollment (FR-12).
+ * Checkout for a pending paid enrollment (FR-12): pay through the SSLCommerz sandbox,
+ * or with the built-in demo payment when services.demo_payment is switched on.
  */
 class CheckoutController extends Controller
 {
@@ -35,11 +36,51 @@ class CheckoutController extends Controller
         return view('student.checkout.show', [
             'course' => $course->load('instructors'),
             'payment' => $this->payments->startCheckout($request->user(), $course),
+            'demoPayment' => (bool) config('services.demo_payment'),
         ]);
     }
 
+    /**
+     * Send the student to the SSLCommerz payment page.
+     */
+    public function pay(Payment $payment): RedirectResponse
+    {
+        Gate::authorize('pay', $payment);
+
+        return redirect()->away($this->payments->payOnline($payment));
+    }
+
+    /**
+     * Where the student lands after SSLCommerz. The outcome comes from our own saved payment.
+     */
+    public function result(Request $request, Payment $payment): RedirectResponse
+    {
+        Gate::authorize('pay', $payment);
+
+        $payment->load('course');
+
+        if ($payment->isSuccessful()) {
+            return redirect()->route('courses.learn', $payment->course)
+                ->with('success', 'Payment successful. Transaction ID: '.$payment->trx_id.'. Every lesson is now unlocked.');
+        }
+
+        if ($payment->status === Payment::STATUS_FAILED) {
+            return redirect()->route('courses.show', $payment->course)
+                ->with('warning', $request->query('outcome') === 'cancelled'
+                    ? 'Payment cancelled. You can still open the free preview lessons and pay whenever you are ready.'
+                    : 'The payment did not go through. No money was taken. You can try again from the course page.');
+        }
+
+        return redirect()->route('checkout.show', $payment->course)
+            ->with('error', 'We could not confirm this payment with SSLCommerz yet. Please try again. If money was taken, contact the administrator with order reference '.$payment->order_ref.'.');
+    }
+
+    /**
+     * The built-in demo payment. It exists only while services.demo_payment is switched on.
+     */
     public function confirm(Payment $payment): RedirectResponse
     {
+        abort_unless(config('services.demo_payment'), 404);
         Gate::authorize('pay', $payment);
 
         $payment = $this->payments->confirm($payment);
