@@ -134,7 +134,7 @@
                         @elseif ($user === null)
                             <a href="{{ route('login') }}" class="btn btn-primary w-100 mb-2">Sign in to enroll</a>
                             <p class="small text-body-secondary text-center mb-0">
-                                New here? <a href="{{ route('register') }}" class="text-link-arrow">Create a free account</a>
+                                New here? <a href="{{ route('register') }}" class="text-link-arrow">Create account</a>
                             </p>
                         @elseif ($user->can('enroll', $course))
                             <form method="POST" action="{{ route('courses.enroll', $course) }}">

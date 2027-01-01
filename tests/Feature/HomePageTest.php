@@ -29,7 +29,7 @@ class HomePageTest extends TestCase
             ->assertSee(route('register'))
             ->assertSee('I want to teach')
             ->assertSee(route('instructor.apply'))
-            ->assertSee('Create a free account')
+            ->assertSee('Create account')
             ->assertDontSee('Go to my dashboard');
     }
 
@@ -49,7 +49,7 @@ class HomePageTest extends TestCase
                 ->assertDontSee('I want to teach')
                 ->assertDontSee(route('instructor.apply'))
                 ->assertDontSee('One place to learn and to teach')
-                ->assertDontSee('Create a free account');
+                ->assertDontSee('Create account');
         }
     }
 

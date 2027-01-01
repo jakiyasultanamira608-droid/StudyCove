@@ -214,9 +214,9 @@
         <div class="card border-0 text-center">
             <div class="card-body p-5">
                 <h2 class="section-title mb-3">Ready to start <em>learning</em>?</h2>
-                <p class="lead-muted mb-4">Create a free account in a minute. You only pay for the courses you choose.</p>
+                <p class="lead-muted mb-4">Create an account in a minute. You only pay for the courses you choose.</p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Create a free account</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Create account</a>
                     <a href="{{ route('login') }}" class="btn btn-light btn-lg">I already have an account</a>
                 </div>
             </div>
