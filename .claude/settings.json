@@ -29,7 +29,14 @@
       "PowerShell(php artisan test --compact tests/Feature/HomePageTest.php tests/Feature/CatalogueTest.php)",
       "PowerShell(php artisan queue:work --stop-when-empty --tries=3)",
       "PowerShell($f='tests/Feature/SslCommerzPaymentTest.php'; $c=Get-Content $f -Raw; $c=$c.Replace\\(\"['tran_id' => `$payment->order_ref,\",\"['tran_id' => `$this->attempt\\(`$payment\\),\"\\).Replace\\(\"['tran_id' => `$payment->order_ref]\",\"['tran_id' => `$this->attempt\\(`$payment\\)]\"\\).Replace\\(\"['tran_id' => `$retry->order_ref]\",\"['tran_id' => `$this->attempt\\(`$retry\\)]\"\\).Replace\\(\"'tran_id' => `$payment->order_ref,`r`n            'val_id'\",\"'tran_id' => `$this->attempt\\(`$payment\\),`r`n            'val_id'\"\\).Replace\\(\"'tran_id' => `$payment->order_ref,`n            'val_id'\",\"'tran_id' => `$this->attempt\\(`$payment\\),`n            'val_id'\"\\); [IO.File]::WriteAllText\\(\\(Resolve-Path $f\\),$c\\); Select-String -Path $f -Pattern \"order_ref\" | ForEach-Object { \"$\\($_.LineNumber\\): $\\($_.Line.Trim\\(\\)\\)\" })",
-      "PowerShell(php \"C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\sslcz_retry.php\")"
+      "PowerShell(php \"C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\sslcz_retry.php\")",
+      "PowerShell(php artisan make:migration add_is_seen_to_user_notifications_table --table=user_notifications --no-interaction)",
+      "PowerShell(php artisan test --compact tests/Feature/NotificationTest.php)",
+      "PowerShell(vendor/bin/phpunit tests/Feature/TmpDebugTest.php)",
+      "PowerShell($o = php artisan test --compact tests/Feature/NotificationTest.php --filter=new_count 2>&1 | Out-String; $i = $o.IndexOf\\('aria-label=\\\\\"Notifications'\\); $o.Substring\\($i, 80\\))",
+      "PowerShell($o = php artisan test --compact tests/Feature/NotificationTest.php 2>&1 | Out-String; if \\($o -match '\"result\":\"passed\"'\\) { $o } else { [regex]::Matches\\($o, '\"test\":\"[^\"]+\",\"file\":\"[^\"]+\",\"line\":\\\\d+'\\) | % Value; $i=$o.IndexOf\\('contains'\\); if\\($i -gt 0\\){$o.Substring\\($i,150\\)} })",
+      "PowerShell(vendor/bin/pint --dirty --format agent; $o = php artisan test --compact 2>&1 | Out-String; if \\($o -match '\"result\":\"passed\"'\\) { $o } else { [regex]::Matches\\($o, '\"test\":\"[^\"]+\",\"file\":\"[^\"]+\",\"line\":\\\\d+'\\) | % Value })",
+      "PowerShell(npm run build 2>&1)"
     ]
   }
 }

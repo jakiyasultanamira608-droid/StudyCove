@@ -12,8 +12,13 @@ use Illuminate\View\View;
  */
 class NotificationController extends Controller
 {
+    /**
+     * Opening the list clears the bell count, but each message stays highlighted until it is clicked.
+     */
     public function index(Request $request): View
     {
+        $request->user()->userNotifications()->unseen()->update(['is_seen' => true]);
+
         return view('notifications.index', [
             'notifications' => $request->user()->userNotifications()->latest('id')->paginate(15),
         ]);
@@ -26,7 +31,7 @@ class NotificationController extends Controller
     {
         $this->ensureOwner($request, $notification);
 
-        $notification->update(['is_read' => true]);
+        $notification->update(['is_read' => true, 'is_seen' => true]);
 
         return redirect($notification->safeLink() ?? route('notifications.index'));
     }
@@ -35,14 +40,14 @@ class NotificationController extends Controller
     {
         $this->ensureOwner($request, $notification);
 
-        $notification->update(['is_read' => true]);
+        $notification->update(['is_read' => true, 'is_seen' => true]);
 
         return redirect()->route('notifications.index', $this->currentPage($request));
     }
 
     public function markAllRead(Request $request): RedirectResponse
     {
-        $request->user()->userNotifications()->unread()->update(['is_read' => true]);
+        $request->user()->userNotifications()->unread()->update(['is_read' => true, 'is_seen' => true]);
 
         return redirect()->route('notifications.index')
             ->with('success', 'All notifications are marked as read.');

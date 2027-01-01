@@ -38,13 +38,13 @@
                     @endguest
 
                     @auth
-                        @php($unreadNotifications = auth()->user()->unreadNotificationsCount())
+                        @php($newNotifications = auth()->user()->unseenNotificationsCount())
                         <a href="{{ route('notifications.index') }}" class="btn btn-outline-secondary position-relative align-self-start align-self-lg-center"
-                           title="Notifications" aria-label="Notifications{{ $unreadNotifications > 0 ? ', '.$unreadNotifications.' unread' : '' }}">
+                           title="Notifications" aria-label="Notifications{{ $newNotifications > 0 ? ', '.$newNotifications.' new' : '' }}">
                             <i class="bi bi-bell"></i>
-                            @if ($unreadNotifications > 0)
+                            @if ($newNotifications > 0)
                                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-primary notification-count">
-                                    {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
+                                    {{ $newNotifications > 99 ? '99+' : $newNotifications }}
                                 </span>
                             @endif
                         </a>

@@ -87,11 +87,19 @@ class User extends Authenticatable
     }
 
     /**
-     * Shown in the navbar and the sidebar; counted once per request.
+     * Shown at the top of the notifications list; counted once per request.
      */
     public function unreadNotificationsCount(): int
     {
         return once(fn (): int => $this->userNotifications()->unread()->count());
+    }
+
+    /**
+     * The bell and sidebar count: notifications that arrived since the list was last opened.
+     */
+    public function unseenNotificationsCount(): int
+    {
+        return once(fn (): int => $this->userNotifications()->unseen()->count());
     }
 
     public function enrollmentFor(Course $course): ?Enrollment

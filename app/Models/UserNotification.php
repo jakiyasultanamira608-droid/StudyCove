@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An in-app notification (FR-18). The link is a path inside StudyCove, such as /courses/3.
+ *
+ * Like an email inbox: is_seen turns true once the user opens the notifications list (the bell
+ * count clears), and is_read only when they click the message or mark it as read (the highlight clears).
  */
 class UserNotification extends Model
 {
@@ -18,6 +21,7 @@ class UserNotification extends Model
         'message',
         'link',
         'is_read',
+        'is_seen',
     ];
 
     /**
@@ -27,6 +31,7 @@ class UserNotification extends Model
     {
         return [
             'is_read' => 'boolean',
+            'is_seen' => 'boolean',
         ];
     }
 
@@ -56,6 +61,14 @@ class UserNotification extends Model
     public function scopeUnread(Builder $query): void
     {
         $query->where('is_read', false);
+    }
+
+    /**
+     * @param  Builder<UserNotification>  $query
+     */
+    public function scopeUnseen(Builder $query): void
+    {
+        $query->where('is_seen', false);
     }
 
     /**

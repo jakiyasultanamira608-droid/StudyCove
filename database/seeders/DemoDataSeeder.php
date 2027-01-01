@@ -373,7 +373,7 @@ class DemoDataSeeder extends Seeder
     {
         UserNotification::whereHas('user', fn ($user) => $user->where('email', 'like', '%@'.self::EMAIL_DOMAIN))
             ->where('created_at', '<', $this->today->copy()->subDays(5))
-            ->update(['is_read' => true]);
+            ->update(['is_read' => true, 'is_seen' => true]);
     }
 
     private function makeUser(string $fullName, string $key, UserRole $role, ?string $phone, ?string $bio): User

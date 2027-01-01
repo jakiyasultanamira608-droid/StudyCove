@@ -652,7 +652,8 @@ body {
 }
 
 .notification-row.is-unread {
-    background-color: var(--sc-canvas);
+    background-color: rgba(var(--bs-primary-rgb), 0.08);
+    box-shadow: inset 3px 0 0 var(--bs-primary);
 }
 
 .notification-row.is-unread .notification-dot {
