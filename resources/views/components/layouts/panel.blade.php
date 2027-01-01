@@ -32,7 +32,8 @@
     };
 
     $links[] = ['notifications.index', 'Notifications', 'bi-bell'];
-    $links[] = ['profile.edit', 'Profile', 'bi-person-circle'];
+
+    $isOnProfile = request()->routeIs('profile.*');
 @endphp
 
 <x-layouts.app :title="$title">
@@ -41,13 +42,17 @@
             <aside class="col-lg-3">
                 <div class="card border-0 sticky-lg-top" style="top: 6rem; z-index: 1;">
                     <div class="card-body p-3">
-                        <div class="d-flex align-items-center gap-2 p-2 mb-2">
+                        {{-- The name and picture are the link to the profile. --}}
+                        <a href="{{ route('profile.edit') }}" @class(['panel-profile d-flex align-items-center gap-2 p-2 mb-2', 'active' => $isOnProfile])
+                           title="Open your profile" @if ($isOnProfile) aria-current="page" @endif>
                             <x-avatar :user="$user" />
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-grow-1">
                                 <div class="fw-semibold text-truncate">{{ $user->full_name }}</div>
-                                <div class="small text-body-secondary">{{ $user->role->label() }}</div>
+                                <div class="small panel-profile-role">{{ $user->role->label() }}</div>
                             </div>
-                        </div>
+                            <i class="bi bi-chevron-right small panel-profile-arrow" aria-hidden="true"></i>
+                            <span class="visually-hidden">, open your profile</span>
+                        </a>
                         <nav class="nav flex-column panel-nav gap-1" aria-label="Dashboard">
                             @foreach ($links as [$routeName, $label, $icon])
                                 @if (Route::has($routeName))

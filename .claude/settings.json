@@ -36,7 +36,8 @@
       "PowerShell($o = php artisan test --compact tests/Feature/NotificationTest.php --filter=new_count 2>&1 | Out-String; $i = $o.IndexOf\\('aria-label=\\\\\"Notifications'\\); $o.Substring\\($i, 80\\))",
       "PowerShell($o = php artisan test --compact tests/Feature/NotificationTest.php 2>&1 | Out-String; if \\($o -match '\"result\":\"passed\"'\\) { $o } else { [regex]::Matches\\($o, '\"test\":\"[^\"]+\",\"file\":\"[^\"]+\",\"line\":\\\\d+'\\) | % Value; $i=$o.IndexOf\\('contains'\\); if\\($i -gt 0\\){$o.Substring\\($i,150\\)} })",
       "PowerShell(vendor/bin/pint --dirty --format agent; $o = php artisan test --compact 2>&1 | Out-String; if \\($o -match '\"result\":\"passed\"'\\) { $o } else { [regex]::Matches\\($o, '\"test\":\"[^\"]+\",\"file\":\"[^\"]+\",\"line\":\\\\d+'\\) | % Value })",
-      "PowerShell(npm run build 2>&1)"
+      "PowerShell(npm run build 2>&1)",
+      "PowerShell(vendor/bin/pint --dirty --format agent; $o = php artisan test --compact 2>&1 | Out-String; if \\($o -match '\"result\":\"passed\"'\\) { $o } else { [regex]::Matches\\($o, '\"test\":\"[^\"]+\",\"file\":\"[^\"]+\",\"line\":\\\\d+'\\) | % Value }; npm run build 2>&1 | Select-Object -Last 1)"
     ]
   }
 }

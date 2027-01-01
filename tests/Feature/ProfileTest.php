@@ -20,6 +20,19 @@ class ProfileTest extends TestCase
         $this->actingAs($user)->get(route('profile.edit'))->assertOk()->assertSee($user->email);
     }
 
+    public function test_the_name_and_picture_in_the_sidebar_open_the_profile(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('student.dashboard'))
+            ->assertSee('class="panel-profile d-flex', escape: false)
+            ->assertSee('href="'.route('profile.edit').'"', escape: false)
+            ->assertDontSee('<i class="bi bi-person-circle"></i> Profile', escape: false);
+
+        $this->actingAs($user)->get(route('profile.edit'))
+            ->assertSee('panel-profile d-flex align-items-center gap-2 p-2 mb-2 active', escape: false);
+    }
+
     public function test_guest_is_sent_to_the_login_page(): void
     {
         $this->get(route('profile.edit'))->assertRedirect(route('login'));

@@ -489,6 +489,45 @@ body {
     color: #fff;
 }
 
+/* The name and picture at the top of the sidebar open the profile. */
+.panel-profile {
+    color: var(--sc-ink);
+    text-decoration: none;
+    border-radius: 0.875rem;
+    transition: background-color 0.15s ease;
+}
+
+.panel-profile-role {
+    color: var(--bs-secondary-color);
+}
+
+.panel-profile-arrow {
+    color: var(--bs-secondary-color);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.panel-profile:hover {
+    background-color: #f1efea;
+    color: var(--sc-ink);
+}
+
+.panel-profile:hover .panel-profile-arrow,
+.panel-profile:focus-visible .panel-profile-arrow {
+    opacity: 1;
+}
+
+.panel-profile.active {
+    background-color: var(--sc-ink);
+    color: #fff;
+}
+
+.panel-profile.active .panel-profile-role,
+.panel-profile.active .panel-profile-arrow {
+    color: rgba(255, 255, 255, 0.7);
+    opacity: 1;
+}
+
 .stat-card .stat-value {
     font-family: var(--sc-serif);
     font-size: 2.5rem;
