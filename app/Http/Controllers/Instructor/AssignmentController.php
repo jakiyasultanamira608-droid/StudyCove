@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Assignments on the lessons of an instructor's own course (FR-14), and their submissions (FR-15).
+ * Assignments on the lessons of an instructor's own course (FR-14) and their submissions (FR-15).
  * Routes use scoped bindings, so an assignment always belongs to the course in the URL.
  */
 class AssignmentController extends Controller

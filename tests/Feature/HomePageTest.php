@@ -25,6 +25,8 @@ class HomePageTest extends TestCase
     public function test_guests_are_invited_to_teach_and_to_create_an_account(): void
     {
         $this->get(route('home'))
+            ->assertSee('Sign up as a student')
+            ->assertSee(route('register'))
             ->assertSee('I want to teach')
             ->assertSee(route('instructor.apply'))
             ->assertSee('Create a free account')
@@ -43,6 +45,7 @@ class HomePageTest extends TestCase
             $this->actingAs($user)->get(route('home'))
                 ->assertOk()
                 ->assertSee('Go to my dashboard')
+                ->assertDontSee('Sign up as a student')
                 ->assertDontSee('I want to teach')
                 ->assertDontSee(route('instructor.apply'))
                 ->assertDontSee('One place to learn and to teach')

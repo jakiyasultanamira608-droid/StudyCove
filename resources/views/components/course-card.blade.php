@@ -1,6 +1,6 @@
 @props(['course'])
 
-{{-- Catalogue card for an approved course. Expects instructor, category, ratings and lessons_count loaded. --}}
+{{-- Catalogue card for an approved course. Expects instructors, category, ratings and lessons_count loaded. --}}
 <div class="card border-0 h-100 course-card position-relative">
     <div class="p-2">
         <x-course-thumbnail :course="$course" />
@@ -10,7 +10,7 @@
         <h3 class="h6 fw-semibold mb-1">
             <a href="{{ route('courses.show', $course) }}" class="stretched-link text-body text-decoration-none">{{ $course->title }}</a>
         </h3>
-        <div class="small text-body-secondary mb-3">{{ $course->instructor->full_name }}</div>
+        <div class="small text-body-secondary mb-3">{{ $course->instructorNames() }}</div>
         <div class="mt-auto d-flex justify-content-between align-items-center small">
             <x-star-rating :rating="$course->averageRating()" :count="$course->reviews_count" />
             <span class="fw-semibold fs-6">{{ $course->formattedPrice() }}</span>

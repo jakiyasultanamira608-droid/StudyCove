@@ -31,14 +31,14 @@ class CatalogueController extends Controller
         $sort = array_key_exists((string) $request->query('sort'), self::SORTS) ? $request->query('sort') : 'newest';
 
         $courses = Course::approved()
-            ->with(['instructor', 'category'])
+            ->with(['instructors', 'category'])
             ->withRatings()
             ->withCount('lessons')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('title', 'like', "%{$search}%")
                         ->orWhere('description', 'like', "%{$search}%")
-                        ->orWhereHas('instructor', fn (Builder $instructor) => $instructor->where('full_name', 'like', "%{$search}%"));
+                        ->orWhereHas('instructors', fn (Builder $instructor) => $instructor->where('full_name', 'like', "%{$search}%"));
                 });
             })
             ->when($categoryId !== null, fn (Builder $query) => $query->where('category_id', $categoryId))
@@ -62,7 +62,7 @@ class CatalogueController extends Controller
     {
         abort_unless($course->isApproved(), 404);
 
-        $course->load(['instructor.instructorProfile', 'category', 'lessons:id,course_id,title,display_order'])
+        $course->load(['instructors.instructorProfile', 'category', 'lessons:id,course_id,title,display_order'])
             ->loadAvg('reviews', 'rating')
             ->loadCount(['reviews', 'enrollments']);
 

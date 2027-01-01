@@ -33,7 +33,7 @@ class CheckoutController extends Controller
         }
 
         return view('student.checkout.show', [
-            'course' => $course->load('instructor'),
+            'course' => $course->load('instructors'),
             'payment' => $this->payments->startCheckout($request->user(), $course),
         ]);
     }
@@ -55,6 +55,6 @@ class CheckoutController extends Controller
         $this->payments->cancel($payment);
 
         return redirect()->route('courses.show', $payment->course)
-            ->with('warning', 'Payment cancelled. You can still open the free preview lessons, and pay whenever you are ready.');
+            ->with('warning', 'Payment cancelled. You can still open the free preview lessons and pay whenever you are ready.');
     }
 }

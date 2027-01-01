@@ -122,7 +122,7 @@ class UserController extends Controller
             'courses' => $instructor->courses()
                 ->withCount(['lessons', 'enrollments'])
                 ->withAvg('reviews', 'rating')
-                ->latest('id')
+                ->latest('courses.id')
                 ->get(),
         ];
     }

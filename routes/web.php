@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
+use App\Http\Controllers\Admin\CourseInstructorController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InstructorApplicationController as AdminInstructorApplicationController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
@@ -161,6 +162,8 @@ Route::middleware('auth')->group(function () {
         Route::get('courses/{course}', [AdminCourseController::class, 'show'])->name('courses.show');
         Route::post('courses/{course}/approve', [AdminCourseController::class, 'approve'])->name('courses.approve');
         Route::post('courses/{course}/reject', [AdminCourseController::class, 'reject'])->name('courses.reject');
+        Route::post('courses/{course}/instructors', [CourseInstructorController::class, 'store'])->name('courses.instructors.store');
+        Route::delete('courses/{course}/instructors/{instructor}', [CourseInstructorController::class, 'destroy'])->name('courses.instructors.destroy');
 
         Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
 

@@ -37,12 +37,7 @@ class CourseReviewService
 
     private function notifyInstructor(Course $course, string $message): void
     {
-        UserNotification::create([
-            'user_id' => $course->instructor_id,
-            'message' => $message,
-            'link' => route('instructor.courses.show', $course, absolute: false),
-            'is_read' => false,
-        ]);
+        UserNotification::notifyTeachingTeam($course, $message, route('instructor.courses.show', $course, absolute: false));
     }
 
     /**

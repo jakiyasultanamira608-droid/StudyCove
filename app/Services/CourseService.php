@@ -37,6 +37,7 @@ class CourseService
             ]);
 
             $course->update(['course_code' => 'SC'.str_pad((string) $course->id, 3, '0', STR_PAD_LEFT)]);
+            $course->instructors()->attach($instructor->id);
 
             return $course;
         });

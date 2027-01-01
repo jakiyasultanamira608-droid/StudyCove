@@ -26,7 +26,7 @@ class ReviewController extends Controller
         $instructorId = $request->user()->id;
         $filter = in_array($request->query('filter'), self::FILTERS, true) ? $request->query('filter') : 'all';
 
-        $ownReviews = Review::whereHas('course', fn (Builder $course) => $course->where('instructor_id', $instructorId));
+        $ownReviews = Review::whereHas('course', fn (Builder $course) => $course->taughtBy($instructorId));
 
         return view('instructor.reviews.index', [
             'reviews' => (clone $ownReviews)

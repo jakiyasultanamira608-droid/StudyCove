@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RejectCourseRequest;
 use App\Models\Course;
 use App\Services\CourseReviewService;
+use App\Services\CourseTeamService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Course approval (FR-08).
+ * Course approval (FR-08) and the course page where the admin manages the teaching team.
  */
 class CourseController extends Controller
 {
@@ -29,7 +30,7 @@ class CourseController extends Controller
             ? $request->query('status')
             : Course::STATUS_PENDING;
 
-        $courses = Course::with(['instructor', 'category'])
+        $courses = Course::with(['instructors', 'category'])
             ->withCount('lessons')
             ->where('status', $status)
             ->orderBy('updated_at', $status === Course::STATUS_PENDING ? 'asc' : 'desc')
@@ -46,12 +47,13 @@ class CourseController extends Controller
     /**
      * Preview the full course: details, lessons and assignments.
      */
-    public function show(Course $course): View
+    public function show(Course $course, CourseTeamService $team): View
     {
-        $course->load(['instructor', 'category', 'lessons.assignments']);
+        $course->load(['instructors', 'category', 'lessons.assignments']);
 
         return view('admin.courses.show', [
             'course' => $course,
+            'availableInstructors' => $team->availableInstructors($course),
         ]);
     }
 

@@ -37,6 +37,13 @@
                         <span><i class="bi bi-collection-play me-1"></i>{{ $course->lessons->count() }} {{ Str::plural('lesson', $course->lessons->count()) }}</span>
                         <span><i class="bi bi-people me-1"></i>{{ $course->enrollments_count }} enrolled</span>
                     </div>
+                    @if ($course->instructors->count() > 1)
+                        <p class="small text-body-secondary mb-3">
+                            <i class="bi bi-person-workspace me-1"></i>
+                            Taught together with {{ $course->instructors->reject(fn ($instructor) => $instructor->is(auth()->user()))->pluck('full_name')->join(', ', ' and ') }}.
+                            Everyone on the team has the same access.
+                        </p>
+                    @endif
                     <div class="d-flex flex-wrap gap-2">
                         <a href="{{ route('instructor.courses.edit', $course) }}" class="btn btn-light btn-sm">
                             <i class="bi bi-pencil me-1"></i> Edit details

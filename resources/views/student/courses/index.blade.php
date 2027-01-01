@@ -30,7 +30,7 @@
                                 @endif
                             </div>
                             <h2 class="h6 fw-semibold mb-1">{{ $course->title }}</h2>
-                            <div class="small text-body-secondary mb-3">{{ $course->instructor->full_name }}</div>
+                            <div class="small text-body-secondary mb-3">{{ $course->instructorNames() }}</div>
 
                             <div class="mt-auto">
                                 <x-progress-bar :percent="$progressByCourse[$course->id] ?? 0" class="mb-3" />

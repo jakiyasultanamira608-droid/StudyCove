@@ -6,7 +6,8 @@ use App\Models\Course;
 use App\Models\User;
 
 /**
- * Instructors manage only their own courses (FR-07, FR-09).
+ * Instructors manage only the courses they teach (FR-07, FR-09). Everyone on a course's
+ * teaching team has the same access, including deleting it.
  */
 class CoursePolicy
 {
@@ -48,6 +49,6 @@ class CoursePolicy
 
     private function owns(User $user, Course $course): bool
     {
-        return $user->isInstructor() && $course->instructor_id === $user->id;
+        return $course->isTaughtBy($user);
     }
 }

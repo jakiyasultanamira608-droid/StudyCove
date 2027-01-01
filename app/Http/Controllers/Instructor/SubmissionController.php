@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Submissions across all of an instructor's courses, and grading (FR-15).
+ * Submissions across all of an instructor's courses and grading (FR-15).
  */
 class SubmissionController extends Controller
 {
@@ -26,7 +26,7 @@ class SubmissionController extends Controller
         $instructorId = $request->user()->id;
         $filter = in_array($request->query('filter'), self::FILTERS, true) ? $request->query('filter') : 'ungraded';
 
-        $ownSubmissions = Submission::whereHas('assignment.lesson.course', fn (Builder $course) => $course->where('instructor_id', $instructorId));
+        $ownSubmissions = Submission::whereHas('assignment.lesson.course', fn (Builder $course) => $course->taughtBy($instructorId));
 
         return view('instructor.submissions.index', [
             'submissions' => (clone $ownSubmissions)

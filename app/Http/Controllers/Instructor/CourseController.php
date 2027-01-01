@@ -26,7 +26,7 @@ class CourseController extends Controller
             'courses' => $request->user()->courses()
                 ->with('category')
                 ->withCount(['lessons', 'enrollments'])
-                ->latest()
+                ->latest('courses.created_at')
                 ->paginate(12),
         ]);
     }
@@ -59,7 +59,7 @@ class CourseController extends Controller
     {
         Gate::authorize('update', $course);
 
-        $course->load(['category', 'lessons' => fn ($lessons) => $lessons->withCount('assignments')])
+        $course->load(['category', 'instructors', 'lessons' => fn ($lessons) => $lessons->withCount('assignments')])
             ->loadCount('enrollments');
 
         $completedByStudent = $progress->completedCountsByStudent($course);

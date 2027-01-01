@@ -47,6 +47,7 @@ class DemoDataSeederTest extends TestCase
         $this->assertNotNull(Course::where('status', Course::STATUS_REJECTED)->value('rejection_reason'));
 
         $this->assertSame(Course::count(), Course::distinct()->count('course_code'));
+        $this->assertSame(['Rahim Uddin', 'Tanvir Ahmed'], Course::where('title', 'UI Design Fundamentals')->first()->instructors->pluck('full_name')->all());
         $this->assertTrue(Course::pluck('course_code')->every(fn (string $code): bool => (bool) preg_match('/^SC\d{3,}$/', $code)));
 
         $this->assertSame(2, Enrollment::where('status', Enrollment::STATUS_PENDING)->count());

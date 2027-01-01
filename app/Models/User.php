@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -42,9 +43,12 @@ class User extends Authenticatable
         return $this->hasOne(InstructorProfile::class);
     }
 
-    public function courses(): HasMany
+    /**
+     * Every course this instructor teaches, whether they created it or the admin assigned them.
+     */
+    public function courses(): BelongsToMany
     {
-        return $this->hasMany(Course::class, 'instructor_id');
+        return $this->belongsToMany(Course::class, 'course_instructor')->withTimestamps();
     }
 
     public function enrollments(): HasMany

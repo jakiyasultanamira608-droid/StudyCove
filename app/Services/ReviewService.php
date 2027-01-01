@@ -33,12 +33,11 @@ class ReviewService
             return DB::transaction(function () use ($student, $course, $values): Review {
                 $review = Review::create(['user_id' => $student->id, 'course_id' => $course->id, ...$values]);
 
-                UserNotification::create([
-                    'user_id' => $course->instructor_id,
-                    'message' => $student->full_name.' rated "'.$course->title.'" '.$review->rating.' '.Str::plural('star', $review->rating).'.',
-                    'link' => route('instructor.reviews.index', absolute: false),
-                    'is_read' => false,
-                ]);
+                UserNotification::notifyTeachingTeam(
+                    $course,
+                    $student->full_name.' rated "'.$course->title.'" '.$review->rating.' '.Str::plural('star', $review->rating).'.',
+                    route('instructor.reviews.index', absolute: false),
+                );
 
                 return $review;
             });

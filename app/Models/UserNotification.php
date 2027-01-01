@@ -36,6 +36,21 @@ class UserNotification extends Model
     }
 
     /**
+     * Send the same notification to every instructor teaching the course.
+     */
+    public static function notifyTeachingTeam(Course $course, string $message, string $link): void
+    {
+        foreach ($course->instructors()->pluck('users.id') as $instructorId) {
+            self::create([
+                'user_id' => $instructorId,
+                'message' => $message,
+                'link' => $link,
+                'is_read' => false,
+            ]);
+        }
+    }
+
+    /**
      * @param  Builder<UserNotification>  $query
      */
     public function scopeUnread(Builder $query): void

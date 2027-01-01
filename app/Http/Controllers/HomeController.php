@@ -13,7 +13,7 @@ class HomeController extends Controller
     public function __invoke(): View
     {
         $featuredCourses = Course::approved()
-            ->with(['instructor', 'category'])
+            ->with(['instructors', 'category'])
             ->withRatings()
             ->withCount(['lessons', 'enrollments'])
             ->orderByRaw('reviews_avg_rating is null')

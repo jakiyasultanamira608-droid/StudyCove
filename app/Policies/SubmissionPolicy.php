@@ -8,7 +8,7 @@ use App\Models\User;
 class SubmissionPolicy
 {
     /**
-     * A submitted file can be downloaded only by the student who sent it and the course's instructor (FR-14).
+     * A submitted file can be downloaded only by the student who sent it and the course's instructors (FR-14).
      */
     public function download(User $user, Submission $submission): bool
     {
@@ -16,7 +16,7 @@ class SubmissionPolicy
     }
 
     /**
-     * Only the course's instructor grades its submissions (FR-15).
+     * Only the course's instructors grade its submissions (FR-15).
      */
     public function grade(User $user, Submission $submission): bool
     {
@@ -25,6 +25,6 @@ class SubmissionPolicy
 
     private function teachesCourseOf(User $user, Submission $submission): bool
     {
-        return $user->isInstructor() && $submission->assignment->lesson->course->instructor_id === $user->id;
+        return $submission->assignment->lesson->course->isTaughtBy($user);
     }
 }

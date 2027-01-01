@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Storage;
@@ -49,9 +50,51 @@ class Course extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /**
+     * The instructor who created the course. Access is decided by the teaching team in instructors().
+     */
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    /**
+     * The teaching team: every instructor here has the same access to the course.
+     */
+    public function instructors(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'course_instructor')->withTimestamps()->orderBy('full_name');
+    }
+
+    public function isTaughtBy(User $user): bool
+    {
+        if (! $user->isInstructor()) {
+            return false;
+        }
+
+        return $this->relationLoaded('instructors')
+            ? $this->instructors->contains($user)
+            : $this->instructors()->whereKey($user->id)->exists();
+    }
+
+    /**
+     * Courses taught by the given instructor.
+     *
+     * @param  Builder<Course>  $query
+     */
+    public function scopeTaughtBy(Builder $query, User|int $instructor): void
+    {
+        $instructorId = $instructor instanceof User ? $instructor->id : $instructor;
+
+        $query->whereHas('instructors', fn (Builder $team) => $team->whereKey($instructorId));
+    }
+
+    /**
+     * The team's names for display, e.g. "Rahim Uddin and Nusrat Jahan".
+     */
+    public function instructorNames(): string
+    {
+        return $this->instructors->pluck('full_name')->join(', ', ' and ');
     }
 
     public function lessons(): HasMany

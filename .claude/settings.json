@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python -I C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\erd.py StudyCove_ERD_Final.drawio)",
+      "PowerShell(php artisan make:migration create_course_instructor_table --no-interaction)",
+      "PowerShell(php artisan make:request Admin/AssignCourseInstructorRequest --no-interaction)",
+      "PowerShell(php artisan make:controller Admin/CourseInstructorController --no-interaction)",
+      "PowerShell(php artisan make:class Services/CourseTeamService --no-interaction)",
+      "PowerShell(foreach \\($f in 'app/Http/Controllers/CatalogueController.php','app/Http/Controllers/HomeController.php','app/Http/Controllers/Student/CourseController.php','app/Http/Controllers/Student/CheckoutController.php'\\) { $t = [IO.File]::ReadAllText\\(\\(Resolve-Path $f\\)\\); $n = $t -replace \"\\\\['instructor', 'category'\\\\]\", \"['instructors', 'category']\" -replace \"orWhereHas\\\\\\('instructor',\", \"orWhereHas\\('instructors',\" -replace \"load\\\\\\('instructor'\\\\\\)\", \"load\\('instructors'\\)\" -replace \"'instructor\\\\.instructorProfile'\", \"'instructors.instructorProfile'\"; [IO.File]::WriteAllText\\(\\(Resolve-Path $f\\), $n, \\(New-Object Text.UTF8Encoding $false\\)\\) }; foreach \\($f in 'resources/views/components/course-card.blade.php','resources/views/student/checkout/show.blade.php','resources/views/student/courses/index.blade.php'\\) { $t = [IO.File]::ReadAllText\\(\\(Resolve-Path $f\\)\\); $n = $t.Replace\\('{{ $course->instructor->full_name }}', '{{ $course->instructorNames\\(\\) }}'\\); [IO.File]::WriteAllText\\(\\(Resolve-Path $f\\), $n, \\(New-Object Text.UTF8Encoding $false\\)\\) }; git diff --stat -- app/Http/Controllers/CatalogueController.php app/Http/Controllers/HomeController.php app/Http/Controllers/Student resources/views/components/course-card.blade.php resources/views/student)",
+      "PowerShell(vendor/bin/pint --dirty --format agent; php artisan test --compact 2>&1 | Select-Object -First 1 | ForEach-Object { $j = $_ | ConvertFrom-Json; \"passed $\\($j.passed\\)/$\\($j.tests\\)\"; $j.failures | ForEach-Object { \"- $\\($_.test\\)`n  $\\($_.message.Substring\\(0, [Math]::Min\\(300, $_.message.Length\\)\\)\\)\" } })",
+      "PowerShell(php artisan make:test --phpunit Admin/CourseTeamTest --no-interaction)",
+      "PowerShell(php artisan test --compact tests/Feature/Admin/CourseTeamTest.php)",
+      "PowerShell(php artisan migrate --no-interaction)",
+      "PowerShell(php artisan tinker --execute 'echo json_encode\\(DB::table\\(\"course_instructor\"\\)->get\\([\"course_id\",\"user_id\"]\\)\\);')",
+      "PowerShell(php C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\smoke_team.php C:/laragon/www/StudyCove)",
+      "PowerShell($f = \"C:\\\\Users\\\\ASUS\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\883486648777\\\\scratchpad\\\\reset_ai.php\"; \\(Get-Content $f -Raw\\).Replace\\(\"['users',\", \"['course_instructor', 'users',\"\\) | Set-Content $f -Encoding utf8; php $f C:/laragon/www/StudyCove)"
+    ]
+  }
+}

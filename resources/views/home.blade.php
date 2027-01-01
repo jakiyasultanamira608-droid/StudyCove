@@ -8,17 +8,14 @@
             </h1>
             <p class="lead-muted mx-auto mb-5" style="max-width: 38rem;">
                 Every course is reviewed before it is published. Study lesson by lesson,
-                submit your work, and get a real grade with feedback from your instructor.
+                submit your work and get a real grade with feedback from your instructor.
             </p>
             <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
-                @if (Route::has('courses.index'))
-                    <a href="{{ route('courses.index') }}" class="btn btn-primary btn-lg">Browse courses</a>
-                @else
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Start learning</a>
-                @endif
                 @auth
+                    <a href="{{ route('courses.index') }}" class="btn btn-primary btn-lg">Browse courses</a>
                     <a href="{{ route('dashboard') }}" class="btn btn-light btn-lg">Go to my dashboard</a>
                 @else
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Sign up as a student</a>
                     <a href="{{ route('instructor.apply') }}" class="btn btn-light btn-lg">I want to teach</a>
                 @endauth
             </div>
@@ -112,7 +109,7 @@
                     @foreach ([
                         ['Find a course', 'Search the catalogue or filter by category. Every course you see has been approved.'],
                         ['Try before you pay', 'The first two lessons of every paid course are free, so you know what you are getting.'],
-                        ['Learn and get graded', 'Mark lessons complete, submit assignments, and receive a grade with written feedback.'],
+                        ['Learn and get graded', 'Mark lessons complete, submit assignments and receive a grade with written feedback.'],
                     ] as $index => [$heading, $text])
                         <div class="col-md-4">
                             <div class="card h-100 border-0">
@@ -131,7 +128,7 @@
                     @foreach ([
                         ['Request access', 'Ask to teach with your email address. An administrator reviews every request.'],
                         ['Send your application', 'Verify your invitation code, then share your qualifications, experience and CV.'],
-                        ['Publish your courses', 'Once approved, create courses with lessons and assignments, and grade your students.'],
+                        ['Publish your courses', 'Once approved, create courses with lessons and assignments and grade your students.'],
                     ] as $index => [$heading, $text])
                         <div class="col-md-4">
                             <div class="card h-100 border-0">
@@ -204,7 +201,7 @@
             <div class="col-lg-6">
                 <h2 class="section-title mb-3">Always know where you are</h2>
                 <p class="lead-muted mb-4">
-                    Lessons open in order, and every lesson you finish moves your progress forward. Your dashboard
+                    Lessons open in order and every lesson you finish moves your progress forward. Your dashboard
                     shows each course, upcoming deadlines and your latest grades in one place.
                 </p>
             </div>

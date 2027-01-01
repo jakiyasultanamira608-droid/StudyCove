@@ -18,7 +18,7 @@
                     <div>
                         <div class="small text-body-secondary">{{ $course->course_code }}</div>
                         <div class="fw-semibold fs-5">{{ $course->title }}</div>
-                        <div class="small text-body-secondary">by {{ $course->instructor->full_name }}</div>
+                        <div class="small text-body-secondary">by {{ $course->instructorNames() }}</div>
                     </div>
                 </div>
 
@@ -42,7 +42,7 @@
         <div class="alert alert-info d-flex gap-2 align-items-start mb-4">
             <i class="bi bi-shield-check mt-1"></i>
             <div class="small">
-                <strong>This is a simulated payment.</strong> No real money is transferred, and StudyCove never asks for
+                <strong>This is a simulated payment.</strong> No real money is transferred and StudyCove never asks for
                 card numbers, PINs or mobile banking passwords.
             </div>
         </div>

@@ -22,7 +22,7 @@
                         <thead>
                             <tr>
                                 <th class="ps-4">Course</th>
-                                <th>Instructor</th>
+                                <th>Instructors</th>
                                 <th class="text-center">Lessons</th>
                                 <th>Price</th>
                                 <th class="pe-4"></th>
@@ -35,7 +35,7 @@
                                         <div class="fw-semibold">{{ $course->title }}</div>
                                         <div class="small text-body-secondary">{{ $course->course_code }} · {{ $course->category->name }}</div>
                                     </td>
-                                    <td class="small">{{ $course->instructor->full_name }}</td>
+                                    <td class="small">{{ $course->instructorNames() }}</td>
                                     <td class="text-center">{{ $course->lessons_count }}</td>
                                     <td class="small fw-semibold">{{ $course->formattedPrice() }}</td>
                                     <td class="text-end pe-4">

@@ -6,7 +6,7 @@ use App\Models\Lesson;
 use App\Models\User;
 
 /**
- * Who may open a lesson, its file, and mark it complete (FR-09, FR-11, FR-13).
+ * Who may open a lesson, its file and mark it complete (FR-09, FR-11, FR-13).
  *
  * Checked on the server for every lesson page, file download and "mark complete".
  */
@@ -14,7 +14,7 @@ class LessonPolicy
 {
     public function view(User $user, Lesson $lesson): bool
     {
-        if ($user->isAdmin() || $lesson->course->instructor_id === $user->id) {
+        if ($user->isAdmin() || $lesson->course->isTaughtBy($user)) {
             return true;
         }
 

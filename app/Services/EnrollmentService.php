@@ -35,12 +35,11 @@ class EnrollmentService
                     'enrolled_at' => now(),
                 ]);
 
-                UserNotification::create([
-                    'user_id' => $course->instructor_id,
-                    'message' => $student->full_name.' enrolled in "'.$course->title.'".',
-                    'link' => route('instructor.courses.show', $course, absolute: false),
-                    'is_read' => false,
-                ]);
+                UserNotification::notifyTeachingTeam(
+                    $course,
+                    $student->full_name.' enrolled in "'.$course->title.'".',
+                    route('instructor.courses.show', $course, absolute: false),
+                );
 
                 return $enrollment;
             });

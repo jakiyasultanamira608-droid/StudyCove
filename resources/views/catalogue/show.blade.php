@@ -51,22 +51,24 @@
                     </div>
                 </div>
 
-                <h2 class="h5 fw-semibold mb-3">Your instructor</h2>
+                <h2 class="h5 fw-semibold mb-3">{{ Str::plural('Your instructor', $course->instructors->count()) }}</h2>
                 <div class="card border-0 mb-5">
-                    <div class="card-body p-4 d-flex gap-3">
-                        <x-avatar :user="$course->instructor" size="lg" />
-                        <div>
-                            <div class="fw-semibold">{{ $course->instructor->full_name }}</div>
-                            @if ($course->instructor->instructorProfile)
-                                <div class="small text-body-secondary mb-2">
-                                    {{ $course->instructor->instructorProfile->qualification }}, {{ $course->instructor->instructorProfile->institution }}
-                                </div>
-                            @endif
-                            @if ($course->instructor->bio)
-                                <p class="small mb-0">{{ $course->instructor->bio }}</p>
-                            @endif
+                    @foreach ($course->instructors as $instructor)
+                        <div class="card-body p-4 d-flex gap-3 @unless ($loop->last) border-bottom @endunless">
+                            <x-avatar :user="$instructor" size="lg" />
+                            <div>
+                                <div class="fw-semibold">{{ $instructor->full_name }}</div>
+                                @if ($instructor->instructorProfile)
+                                    <div class="small text-body-secondary mb-2">
+                                        {{ $instructor->instructorProfile->qualification }}, {{ $instructor->instructorProfile->institution }}
+                                    </div>
+                                @endif
+                                @if ($instructor->bio)
+                                    <p class="small mb-0">{{ $instructor->bio }}</p>
+                                @endif
+                            </div>
                         </div>
-                    </div>
+                    @endforeach
                 </div>
 
                 <h2 class="h5 fw-semibold mb-3" id="reviews">Reviews</h2>
@@ -95,7 +97,7 @@
                             @endif
                             @if ($review->instructor_reply)
                                 <div class="surface-sand rounded-4 p-3 mt-3 small">
-                                    <div class="fw-semibold mb-1">Reply from {{ $course->instructor->full_name }}</div>
+                                    <div class="fw-semibold mb-1">Reply from {{ $course->instructors->count() === 1 ? $course->instructorNames() : 'the instructors' }}</div>
                                     {{ $review->instructor_reply }}
                                 </div>
                             @endif

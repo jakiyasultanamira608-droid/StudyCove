@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * The payment list (FR-20): search, filter by status and date, and the total of successful payments.
+ * The payment list (FR-20): search, filter by status and date and the total of successful payments.
  */
 class PaymentController extends Controller
 {

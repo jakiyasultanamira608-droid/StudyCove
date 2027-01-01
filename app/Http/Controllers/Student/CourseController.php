@@ -19,7 +19,7 @@ class CourseController extends Controller
         $student = $request->user();
 
         $enrollments = $student->enrollments()
-            ->with(['course' => fn ($course) => $course->with(['instructor', 'category'])->withCount('lessons')])
+            ->with(['course' => fn ($course) => $course->with(['instructors', 'category'])->withCount('lessons')])
             ->latest('enrolled_at')
             ->get();
 

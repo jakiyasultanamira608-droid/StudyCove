@@ -13,6 +13,7 @@ use App\Models\UserNotification;
 use App\Services\AssignmentService;
 use App\Services\CourseReviewService;
 use App\Services\CourseService;
+use App\Services\CourseTeamService;
 use App\Services\EnrollmentService;
 use App\Services\InstructorInvitationService;
 use App\Services\LessonProgressService;
@@ -30,7 +31,7 @@ use RuntimeException;
 /**
  * Sample content for demonstrating StudyCove. Not run by default.
  *
- * Creates 3 approved instructors, 3 students, the 5 categories, and 10 courses
+ * Creates 3 approved instructors, 3 students, the 5 categories and 10 courses
  * (8 approved, 1 waiting for approval, 1 rejected), with lessons, assignments,
  * progress, payments, submissions, grades, reviews and notifications, plus one
  * access request and one instructor application for the admin to decide.
@@ -60,6 +61,7 @@ class DemoDataSeeder extends Seeder
         private SubmissionService $submissions,
         private ReviewService $reviews,
         private InstructorInvitationService $invitations,
+        private CourseTeamService $team,
     ) {}
 
     public function run(): void
@@ -92,6 +94,9 @@ class DemoDataSeeder extends Seeder
         $instructors = $this->instructors();
         $courses = $this->courses($categories, $instructors);
         $students = $this->students();
+
+        // One shared course: the admin added Rahim to Tanvir's UI design course.
+        $this->at(30, fn () => $this->team->assign($courses['ui'], $instructors['rahim']->id));
 
         $this->studentActivity($students, $courses);
         $this->adminQueue($admin);
@@ -178,7 +183,7 @@ class DemoDataSeeder extends Seeder
                 'Start with Python from zero and use it to load, clean and explore real data sets.',
                 ['Python basics', 'Lists, loops and functions', 'Reading CSV files', 'Simple charts with Matplotlib']],
             'pandas' => ['Data Analysis with Pandas', 'Data Science', 'nusrat', 1800, 'approved',
-                'Use Pandas to filter, group and summarise data, and answer questions with tables and charts.',
+                'Use Pandas to filter, group and summarise data and answer questions with tables and charts.',
                 ['Series and DataFrames', 'Filtering and sorting', 'Grouping and aggregating', 'Cleaning missing data']],
             'ml' => ['Intro to Machine Learning', 'Data Science', 'nusrat', 2500, 'rejected',
                 'An introduction to supervised learning with scikit-learn.',
@@ -280,7 +285,7 @@ class DemoDataSeeder extends Seeder
         $htmlReview = $this->at(11, fn () => $this->reviews->save($ayesha, $courses['html'], 5, 'Clear and easy to follow. The Flexbox lesson finally made layout make sense to me.'));
         $this->at(10, fn () => $this->reviews->reply($htmlReview, 'Thank you, Ayesha! Try the Laravel course next to put these pages on a real server.'));
 
-        // Ayesha paid for Laravel, is halfway through, and has work waiting to be graded.
+        // Ayesha paid for Laravel, is halfway through and has work waiting to be graded.
         $this->at(9, fn () => $this->pay($ayesha, $courses['laravel']));
         $this->completeLessons($ayesha, $courses['laravel'], 2, daysAgo: 4);
         $this->at(2, fn () => $this->submit($ayesha, $courses['laravel'], 'ayesha-routes-and-controllers.zip'));
@@ -316,7 +321,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * One request to teach waiting for a decision, and one submitted application waiting for approval.
+     * One request to teach waiting for a decision and one submitted application waiting for approval.
      */
     private function adminQueue(User $admin): void
     {

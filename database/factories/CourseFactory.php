@@ -30,6 +30,14 @@ class CourseFactory extends Factory
         ];
     }
 
+    /**
+     * The creating instructor is always on the course's teaching team, as in CourseService::create().
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (Course $course) => $course->instructors()->syncWithoutDetaching([$course->instructor_id]));
+    }
+
     public function approved(): static
     {
         return $this->state(fn (array $attributes): array => ['status' => Course::STATUS_APPROVED]);

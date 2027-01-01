@@ -32,10 +32,10 @@ class ReviewPolicy
     }
 
     /**
-     * The course's instructor replies to its reviews.
+     * Any instructor teaching the course replies to its reviews.
      */
     public function reply(User $user, Review $review): bool
     {
-        return $user->isInstructor() && $review->course->instructor_id === $user->id;
+        return $review->course->isTaughtBy($user);
     }
 }

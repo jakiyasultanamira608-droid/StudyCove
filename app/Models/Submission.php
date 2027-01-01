@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A student's file for an assignment, and the instructor's grade (FR-14, FR-15).
+ * A student's file for an assignment and the instructor's grade (FR-14, FR-15).
  */
 class Submission extends Model
 {

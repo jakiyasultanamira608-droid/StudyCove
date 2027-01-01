@@ -1,6 +1,6 @@
 @props(['stats'])
 
-{{-- Each stat: label, value, icon, and an optional hint line under the label. --}}
+{{-- Each stat: label, value, icon and an optional hint line under the label. --}}
 <div class="row g-3">
     @foreach ($stats as $stat)
         <div class="col-sm-6 col-xl-3">

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Instructor dashboard (FR-22): own courses with status, students and rating, and submissions waiting to be graded.
+ * Instructor dashboard (FR-22): own courses with status, students and rating and submissions waiting to be graded.
  */
 class DashboardController extends Controller
 {
@@ -22,11 +22,11 @@ class DashboardController extends Controller
         $courses = $instructor->courses()
             ->withRatings()
             ->withCount(['enrollments as active_students_count' => fn (Builder $enrollment) => $enrollment->where('status', Enrollment::STATUS_ACTIVE)])
-            ->latest()
+            ->latest('courses.created_at')
             ->get();
 
         $ungradedSubmissions = Submission::whereNull('grade')
-            ->whereHas('assignment.lesson.course', fn (Builder $course) => $course->where('instructor_id', $instructor->id));
+            ->whereHas('assignment.lesson.course', fn (Builder $course) => $course->taughtBy($instructor));
 
         $ratedCourses = $courses->filter(fn (Course $course): bool => $course->reviews_count > 0);
         $ratingTotal = $ratedCourses->sum(fn (Course $course): float => $course->reviews_avg_rating * $course->reviews_count);
