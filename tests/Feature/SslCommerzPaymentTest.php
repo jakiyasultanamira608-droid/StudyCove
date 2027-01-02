@@ -115,8 +115,8 @@ class SslCommerzPaymentTest extends TestCase
             && $request['store_id'] === 'teststore');
 
         $this->actingAs($this->student)->get(route('checkout.result', ['payment' => $payment->id, 'outcome' => 'paid']))
-            ->assertRedirect(route('courses.learn', $this->course))
-            ->assertSessionHas('success', 'Payment successful. Transaction ID: BANK-TRX-9876. Every lesson is now unlocked.');
+            ->assertRedirect(route('payments.invoice', $payment))
+            ->assertSessionHas('success', 'Payment successful. Transaction ID: BANK-TRX-9876. Every lesson is now unlocked. Here is your invoice.');
     }
 
     public function test_a_forged_success_is_not_accepted(): void

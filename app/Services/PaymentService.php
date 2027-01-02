@@ -174,8 +174,8 @@ class PaymentService
 
             UserNotification::create([
                 'user_id' => $payment->user_id,
-                'message' => 'Your payment of '.$payment->formattedAmount().' for "'.$payment->course->title.'" was successful. Every lesson is now unlocked.',
-                'link' => route('courses.learn', $payment->course, absolute: false),
+                'message' => 'Your payment of '.$payment->formattedAmount().' for "'.$payment->course->title.'" was successful. Every lesson is now unlocked. Open to see your invoice.',
+                'link' => route('payments.invoice', $payment, absolute: false),
                 'is_read' => false,
             ]);
 

@@ -27,6 +27,7 @@ use App\Http\Controllers\Instructor\SubmissionController as InstructorSubmission
 use App\Http\Controllers\InstructorAccessRequestController;
 use App\Http\Controllers\InstructorApplicationController;
 use App\Http\Controllers\InstructorInvitationController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LessonAttachmentController;
 use App\Http\Controllers\NotificationController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Student\AssignmentController as StudentAssignmentContro
 use App\Http\Controllers\Student\CheckoutController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\PaymentController as StudentPaymentController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\SubmissionController as StudentSubmissionController;
 use App\Http\Controllers\SubmissionFileController;
@@ -113,7 +115,11 @@ Route::middleware('auth')->group(function () {
         Route::get('dashboard', StudentDashboardController::class)->name('dashboard');
         Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
         Route::get('assignments', [StudentAssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('payments', [StudentPaymentController::class, 'index'])->name('payments.index');
     });
+
+    /* Invoice of a successful payment, for the student who paid and the administrator */
+    Route::get('payments/{payment}/invoice', [InvoiceController::class, 'show'])->name('payments.invoice');
 
     /* Reviewing a completed course (FR-17) */
     Route::put('courses/{course}/review', [StudentReviewController::class, 'save'])

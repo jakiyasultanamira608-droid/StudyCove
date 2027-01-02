@@ -7,4 +7,9 @@ window.bootstrap = bootstrap;
 document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
     initProfilePictureCropper();
+
+    // Print buttons (the invoice): the browser's print dialog can also save the page as a PDF.
+    document.querySelectorAll('[data-print]').forEach((button) => {
+        button.addEventListener('click', () => window.print());
+    });
 });

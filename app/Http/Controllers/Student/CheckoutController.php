@@ -60,8 +60,7 @@ class CheckoutController extends Controller
         $payment->load('course');
 
         if ($payment->isSuccessful()) {
-            return redirect()->route('courses.learn', $payment->course)
-                ->with('success', 'Payment successful. Transaction ID: '.$payment->trx_id.'. Every lesson is now unlocked.');
+            return $this->toInvoice($payment);
         }
 
         if ($payment->status === Payment::STATUS_FAILED) {
@@ -83,10 +82,16 @@ class CheckoutController extends Controller
         abort_unless(config('services.demo_payment'), 404);
         Gate::authorize('pay', $payment);
 
-        $payment = $this->payments->confirm($payment);
+        return $this->toInvoice($this->payments->confirm($payment));
+    }
 
-        return redirect()->route('courses.learn', $payment->course)
-            ->with('success', 'Payment successful. Transaction ID: '.$payment->trx_id.'. Every lesson is now unlocked.');
+    /**
+     * After paying, the student sees their invoice, with a button to start learning.
+     */
+    private function toInvoice(Payment $payment): RedirectResponse
+    {
+        return redirect()->route('payments.invoice', $payment)
+            ->with('success', 'Payment successful. Transaction ID: '.$payment->trx_id.'. Every lesson is now unlocked. Here is your invoice.');
     }
 
     public function cancel(Payment $payment): RedirectResponse

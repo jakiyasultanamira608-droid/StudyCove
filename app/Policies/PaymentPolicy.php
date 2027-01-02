@@ -16,6 +16,14 @@ class PaymentPolicy
     }
 
     /**
+     * A successful payment has an invoice, open to the student who paid and to the administrator.
+     */
+    public function viewInvoice(User $user, Payment $payment): bool
+    {
+        return $payment->isSuccessful() && ($user->isAdmin() || $payment->user_id === $user->id);
+    }
+
+    /**
      * The payment list is for the administrator (FR-20).
      */
     public function viewAny(User $user): bool

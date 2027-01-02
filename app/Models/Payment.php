@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * A course payment (FR-12), made through the SSLCommerz sandbox or the demo payment.
@@ -68,6 +70,30 @@ class Payment extends Model
     public function isSuccessful(): bool
     {
         return $this->status === self::STATUS_SUCCESS;
+    }
+
+    /**
+     * The invoice number is the order reference with an INV prefix: ORD-20270101-PB0JEH becomes INV-20270101-PB0JEH.
+     */
+    public function invoiceNumber(): string
+    {
+        return 'INV-'.Str::after($this->order_ref, 'ORD-');
+    }
+
+    /**
+     * A successful payment is not changed again, so its last update is the moment it was paid.
+     */
+    public function paidAt(): ?CarbonInterface
+    {
+        return $this->isSuccessful() ? $this->updated_at : null;
+    }
+
+    /**
+     * Demo payments get a TRX… code from StudyCove; every other transaction ID comes from SSLCommerz.
+     */
+    public function paymentMethodLabel(): string
+    {
+        return str_starts_with((string) $this->trx_id, 'TRX') ? 'Demo payment' : 'SSLCommerz';
     }
 
     public function formattedAmount(): string

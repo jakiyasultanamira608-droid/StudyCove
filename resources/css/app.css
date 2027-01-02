@@ -498,6 +498,83 @@ body {
     min-width: 0;
 }
 
+/* ---------- Invoice ---------- */
+.invoice-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.invoice-title {
+    font-family: var(--sc-serif);
+    font-size: 2.25rem;
+}
+
+.invoice-label,
+.invoice-facts dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bs-secondary-color);
+}
+
+.invoice-label {
+    margin-bottom: 0.35rem;
+}
+
+.invoice-facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+}
+
+.invoice-facts dd {
+    margin: 0;
+    text-align: end;
+    word-break: break-all;
+}
+
+.invoice-table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bs-secondary-color);
+}
+
+.invoice-table tfoot td {
+    border-bottom: 0;
+}
+
+.invoice-total td {
+    font-weight: 700;
+    font-size: 1.15rem;
+    border-top: 2px solid var(--sc-ink);
+}
+
+/* Printing (or saving as PDF) shows only the invoice itself. */
+@media print {
+    .site-header,
+    .site-footer,
+    .alert {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .invoice {
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+
+    .invoice .card-body {
+        padding: 0 !important;
+    }
+}
+
 /* The name and picture at the top of the sidebar open the profile. */
 .panel-profile {
     color: var(--sc-ink);

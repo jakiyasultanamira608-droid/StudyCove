@@ -60,7 +60,7 @@ class PaymentTest extends TestCase
         $payment = $this->openCheckout();
 
         $this->actingAs($this->student)->post(route('checkout.confirm', $payment))
-            ->assertRedirect(route('courses.learn', $this->course))
+            ->assertRedirect(route('payments.invoice', $payment))
             ->assertSessionHas('success');
 
         $payment->refresh();
@@ -106,7 +106,7 @@ class PaymentTest extends TestCase
 
         $this->assertSame(2, Payment::count());
         $this->assertTrue($retry->isPending());
-        $this->actingAs($this->student)->post(route('checkout.confirm', $retry))->assertRedirect(route('courses.learn', $this->course));
+        $this->actingAs($this->student)->post(route('checkout.confirm', $retry))->assertRedirect(route('payments.invoice', $retry));
     }
 
     public function test_a_payment_cannot_be_confirmed_twice_or_after_cancelling(): void

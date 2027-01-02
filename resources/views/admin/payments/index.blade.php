@@ -87,7 +87,12 @@
                                     <td class="small font-monospace">{{ $payment->trx_id ?? '—' }}</td>
                                     <td class="small font-monospace">{{ $payment->order_ref }}</td>
                                     <td><span class="badge rounded-pill text-bg-{{ $payment->statusColor() }}">{{ $payment->statusLabel() }}</span></td>
-                                    <td class="small text-body-secondary pe-4 text-nowrap">{{ $payment->created_at->format('j M Y, g:i A') }}</td>
+                                    <td class="small text-body-secondary pe-4 text-nowrap">
+                                        {{ $payment->created_at->format('j M Y, g:i A') }}
+                                        @if ($payment->isSuccessful())
+                                            <a href="{{ route('payments.invoice', $payment) }}" class="d-block text-link-arrow">Invoice</a>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
