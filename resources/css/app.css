@@ -489,6 +489,15 @@ body {
     color: #fff;
 }
 
+/*
+ * Lets the text part of a flex row shrink, so long titles are cut with "…"
+ * instead of pushing dates, badges or buttons outside the card.
+ * (Bootstrap has no such utility.)
+ */
+.min-w-0 {
+    min-width: 0;
+}
+
 /* The name and picture at the top of the sidebar open the profile. */
 .panel-profile {
     color: var(--sc-ink);
